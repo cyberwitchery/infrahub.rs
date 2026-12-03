@@ -503,37 +503,27 @@ fn render_model_client<'a>(model: &ModelInfo<'a>, ctx: &SchemaContext<'a>) -> St
         } else {
             format!("query {}({})", query_name, vars_def)
         };
+        let query_line = format!(
+            "        let query = r#\"{op_header} {{ {query_name}{field_args} {selection} }}\"#;\n"
+        );
 
         out.push_str(&format!(
             "    pub async fn list(&self, filters: Option<{filters_struct}>, request_branch: Option<&str>) -> Result<Vec<{model_type}>> {{\n",
             model_type = model.node_type
         ));
         out.push_str("        let vars = filters.map(|f| f.to_vars()).transpose()?.unwrap_or_else(|| Value::Object(serde_json::Map::new()));\n");
-        out.push_str(&format!(
-            "        let query = r#\"{op} {{ {name}{args} {sel} }}\"#;\n",
-            op = op_header,
-            name = query_name,
-            args = field_args,
-            sel = selection
-        ));
+        out.push_str(&query_line);
         out.push_str(&format!(
             "        let response = self.client.execute::<{}>(query, Some(vars), request_branch).await?;\n",
             response_type
         ));
         out.push_str("        let data = response.data.ok_or_else(|| Error::Config(\"missing data\".to_string()))?;\n");
         out.push_str("        let mut items = Vec::new();\n");
-        out.push_str(&format!(
-            "        for edge in data.{field}.edges {{\n",
-            field = model_field
+        out.push_str(&render_collect_nodes(
+            &model_field,
+            model.node_boxed,
+            "        ",
         ));
-        out.push_str("            if let Some(node) = edge.node {\n");
-        if model.node_boxed {
-            out.push_str("                items.push(*node);\n");
-        } else {
-            out.push_str("                items.push(node);\n");
-        }
-        out.push_str("            }\n");
-        out.push_str("        }\n");
         out.push_str("        Ok(items)\n");
         out.push_str("    }\n\n");
 
@@ -545,13 +535,7 @@ fn render_model_client<'a>(model: &ModelInfo<'a>, ctx: &SchemaContext<'a>) -> St
         out.push_str("        let client = self.client;\n");
         out.push_str("        let base_filters = filters.unwrap_or_default();\n");
         out.push_str("        let request_branch = request_branch.map(|b| b.to_string());\n");
-        out.push_str(&format!(
-            "        let query = r#\"{op} {{ {name}{args} {sel} }}\"#;\n",
-            op = op_header,
-            name = query_name,
-            args = field_args,
-            sel = selection
-        ));
+        out.push_str(&query_line);
         out.push_str("        let fetch: BoxFetch<'a, String, (");
         out.push_str(response_type);
         out.push_str(", i64)> = Box::new(move |cursor: Option<String>| -> BoxFutureResult<'a, (");
@@ -589,18 +573,11 @@ fn render_model_client<'a>(model: &ModelInfo<'a>, ctx: &SchemaContext<'a>) -> St
         out.push_str(", String>> {\n");
         out.push_str("            let mut items = Vec::new();\n");
         out.push_str("            let mut next: Option<String> = None;\n");
-        out.push_str(&format!(
-            "            for edge in data.{field}.edges {{\n",
-            field = model_field
+        out.push_str(&render_collect_nodes(
+            &model_field,
+            model.node_boxed,
+            "            ",
         ));
-        out.push_str("                if let Some(node) = edge.node {\n");
-        if model.node_boxed {
-            out.push_str("                    items.push(*node);\n");
-        } else {
-            out.push_str("                    items.push(node);\n");
-        }
-        out.push_str("                }\n");
-        out.push_str("            }\n");
         if has_offset {
             out.push_str("            if !items.is_empty() {\n");
             out.push_str(
@@ -633,6 +610,18 @@ fn render_model_client<'a>(model: &ModelInfo<'a>, ctx: &SchemaContext<'a>) -> St
 
     out.push_str(&render_mutation_helpers(model, ctx));
     out.push_str("}\n\n");
+    out
+}
+
+/// the loop that pushes the nodes of `data.{field}.edges` onto `items`, each line led by `indent`.
+fn render_collect_nodes(field: &str, boxed: bool, indent: &str) -> String {
+    let node = if boxed { "*node" } else { "node" };
+    let mut out = String::new();
+    out.push_str(&format!("{indent}for edge in data.{field}.edges {{\n"));
+    out.push_str(&format!("{indent}    if let Some(node) = edge.node {{\n"));
+    out.push_str(&format!("{indent}        items.push({node});\n"));
+    out.push_str(&format!("{indent}    }}\n"));
+    out.push_str(&format!("{indent}}}\n"));
     out
 }
 

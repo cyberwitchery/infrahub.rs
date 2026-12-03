@@ -2,8 +2,8 @@
 
 use crate::cli::Args;
 use crate::conventions::{
-    collect_models, is_enum_value_deprecated, model_accessor_name, object_type_for_return,
-    peer_fields, should_skip_field, ModelInfo, Slot,
+    is_enum_value_deprecated, model_accessor_name, object_type_for_return, peer_fields,
+    should_skip_field, ModelInfo, Slot,
 };
 use crate::schema::{
     method_arg_names, scope_idents, scope_names, to_rust_field, to_rust_ident, to_snake,
@@ -367,9 +367,11 @@ pub(crate) fn render_api_mod<'a>(ctx: &SchemaContext<'a>) -> String {
 }
 
 /// the api modules' identifiers, and the models in each, keyed by `to_snake` of the namespace.
-fn api_namespaces<'a>(ctx: &SchemaContext<'a>) -> BTreeMap<String, (String, Vec<ModelInfo<'a>>)> {
-    let mut by_ns: BTreeMap<String, Vec<ModelInfo<'a>>> = BTreeMap::new();
-    for model in collect_models(ctx).into_values() {
+fn api_namespaces<'c, 'a>(
+    ctx: &'c SchemaContext<'a>,
+) -> BTreeMap<String, (String, Vec<&'c ModelInfo<'a>>)> {
+    let mut by_ns: BTreeMap<String, Vec<&ModelInfo<'a>>> = BTreeMap::new();
+    for model in ctx.models.values() {
         by_ns
             .entry(to_snake(&model.namespace))
             .or_default()
@@ -396,7 +398,7 @@ pub(crate) fn render_api_modules<'a>(ctx: &SchemaContext<'a>) -> BTreeMap<String
 
 fn render_api_module<'a>(
     namespace: &str,
-    models: &[ModelInfo<'a>],
+    models: &[&ModelInfo<'a>],
     ctx: &SchemaContext<'a>,
 ) -> String {
     let struct_name = ctx.helper_ident(&format!("{}Api", to_rust_ident(namespace)));
@@ -1250,7 +1252,7 @@ mod codegen_name_tests {
         "#;
         let doc = parse_schema::<String>(schema).unwrap();
         let ctx = SchemaContext::new(&doc);
-        let models = collect_models(&ctx);
+        let models = &ctx.models;
         let widget = &models["Widget"];
         assert!(widget.mutations.contains_key(&Slot::Create));
         assert!(
@@ -1480,7 +1482,7 @@ mod codegen_name_tests {
             );
         }
 
-        let models = collect_models(&ctx);
+        let models = &ctx.models;
         assert!(
             !models["Group"].mutations.contains_key(&Slot::Update),
             "interface `object`"

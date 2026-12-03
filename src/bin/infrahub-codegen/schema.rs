@@ -1,6 +1,6 @@
 //! schema index and identifier claiming
 
-use crate::conventions::{collect_models, relationships, Relationships};
+use crate::conventions::{collect_models, relationships, ModelInfo, Relationships};
 use crate::selection::required_fields;
 use graphql_parser::schema::{Definition, Document, Field, InputValue, TypeDefinition};
 use std::collections::{BTreeMap, BTreeSet};
@@ -21,6 +21,7 @@ pub(crate) struct SchemaContext<'a> {
     pub(crate) relationship_edges: BTreeSet<String>,
     pub(crate) relationship_wrappers: BTreeSet<String>,
     pub(crate) required: BTreeMap<String, BTreeSet<String>>,
+    pub(crate) models: BTreeMap<String, ModelInfo<'a>>,
 }
 
 /// the struct every relationship peer is read into.
@@ -130,19 +131,21 @@ impl<'a> SchemaContext<'a> {
             relationship_edges: BTreeSet::new(),
             relationship_wrappers: BTreeSet::new(),
             required: BTreeMap::new(),
+            models: BTreeMap::new(),
         };
         let Relationships { edges, wrappers } = relationships(&ctx);
         ctx.relationship_edges = edges;
         ctx.relationship_wrappers = wrappers;
         ctx.required = required_fields(&ctx);
+        ctx.models = collect_models(&ctx);
         ctx.claim_helper_idents(taken);
         ctx
     }
 
     /// names the generated structs from what the schema's types left in `taken`.
     fn claim_helper_idents(&mut self, mut taken: BTreeSet<String>) {
-        let models = collect_models(self);
-        let namespaces: BTreeSet<String> = models
+        let namespaces: BTreeSet<String> = self
+            .models
             .values()
             .map(|model| to_snake(&model.namespace))
             .collect();
@@ -150,7 +153,7 @@ impl<'a> SchemaContext<'a> {
             .iter()
             .map(|ns| format!("{}Api", to_rust_ident(ns)))
             .collect();
-        for model in models.keys() {
+        for model in self.models.keys() {
             helpers.push(format!("{model}Client"));
             helpers.push(format!("{model}Filters"));
         }

@@ -17,7 +17,7 @@ this crate provides a small, typed graphql client for infrahub.
 - `Client` - graphql client with auth and branch routing
 - `ClientConfig` - base url, token, timeouts, headers, and http transport customization
 - `FileUpload` - file upload payload for multipart mutations
-- `Operation` - generated operation trait
+- `Operation` - trait you implement by hand to pair a graphql document with its response type, run with `execute_operation`
 - `Paginator` - edge/connection pagination helper
 
 ## how to use this crate

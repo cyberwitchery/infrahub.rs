@@ -2,8 +2,8 @@
 
 use crate::cli::Args;
 use crate::conventions::{
-    collect_models, is_enum_value_deprecated, model_accessor_name, object_type_for_return,
-    peer_fields, should_skip_field, ModelInfo,
+    is_enum_value_deprecated, model_accessor_name, object_type_for_return, peer_fields,
+    should_skip_field, ModelInfo, Slot,
 };
 use crate::schema::{
     method_arg_names, scope_idents, scope_names, to_rust_field, to_rust_ident, to_snake,
@@ -367,9 +367,11 @@ pub(crate) fn render_api_mod<'a>(ctx: &SchemaContext<'a>) -> String {
 }
 
 /// the api modules' identifiers, and the models in each, keyed by `to_snake` of the namespace.
-fn api_namespaces<'a>(ctx: &SchemaContext<'a>) -> BTreeMap<String, (String, Vec<ModelInfo<'a>>)> {
-    let mut by_ns: BTreeMap<String, Vec<ModelInfo<'a>>> = BTreeMap::new();
-    for model in collect_models(ctx).into_values() {
+fn api_namespaces<'c, 'a>(
+    ctx: &'c SchemaContext<'a>,
+) -> BTreeMap<String, (String, Vec<&'c ModelInfo<'a>>)> {
+    let mut by_ns: BTreeMap<String, Vec<&ModelInfo<'a>>> = BTreeMap::new();
+    for model in ctx.models.values() {
         by_ns
             .entry(to_snake(&model.namespace))
             .or_default()
@@ -396,7 +398,7 @@ pub(crate) fn render_api_modules<'a>(ctx: &SchemaContext<'a>) -> BTreeMap<String
 
 fn render_api_module<'a>(
     namespace: &str,
-    models: &[ModelInfo<'a>],
+    models: &[&ModelInfo<'a>],
     ctx: &SchemaContext<'a>,
 ) -> String {
     let struct_name = ctx.helper_ident(&format!("{}Api", to_rust_ident(namespace)));
@@ -490,7 +492,6 @@ fn render_model_client<'a>(model: &ModelInfo<'a>, ctx: &SchemaContext<'a>) -> St
         let response_type = ctx.response_ident(false, &query_name);
         let vars_def = render_variable_defs(&query_field.arguments);
         let field_args = render_field_args(&query_field.arguments);
-        let has_after = query_field.arguments.iter().any(|arg| arg.name == "after");
         let has_offset = query_field.arguments.iter().any(|arg| arg.name == "offset");
         let return_type = model
             .query_return
@@ -502,37 +503,27 @@ fn render_model_client<'a>(model: &ModelInfo<'a>, ctx: &SchemaContext<'a>) -> St
         } else {
             format!("query {}({})", query_name, vars_def)
         };
+        let query_line = format!(
+            "        let query = r#\"{op_header} {{ {query_name}{field_args} {selection} }}\"#;\n"
+        );
 
         out.push_str(&format!(
             "    pub async fn list(&self, filters: Option<{filters_struct}>, request_branch: Option<&str>) -> Result<Vec<{model_type}>> {{\n",
             model_type = model.node_type
         ));
         out.push_str("        let vars = filters.map(|f| f.to_vars()).transpose()?.unwrap_or_else(|| Value::Object(serde_json::Map::new()));\n");
-        out.push_str(&format!(
-            "        let query = r#\"{op} {{ {name}{args} {sel} }}\"#;\n",
-            op = op_header,
-            name = query_name,
-            args = field_args,
-            sel = selection
-        ));
+        out.push_str(&query_line);
         out.push_str(&format!(
             "        let response = self.client.execute::<{}>(query, Some(vars), request_branch).await?;\n",
             response_type
         ));
         out.push_str("        let data = response.data.ok_or_else(|| Error::Config(\"missing data\".to_string()))?;\n");
         out.push_str("        let mut items = Vec::new();\n");
-        out.push_str(&format!(
-            "        for edge in data.{field}.edges {{\n",
-            field = model_field
+        out.push_str(&render_collect_nodes(
+            &model_field,
+            model.node_boxed,
+            "        ",
         ));
-        out.push_str("            if let Some(node) = edge.node {\n");
-        if model.node_boxed {
-            out.push_str("                items.push(*node);\n");
-        } else {
-            out.push_str("                items.push(node);\n");
-        }
-        out.push_str("            }\n");
-        out.push_str("        }\n");
         out.push_str("        Ok(items)\n");
         out.push_str("    }\n\n");
 
@@ -544,13 +535,7 @@ fn render_model_client<'a>(model: &ModelInfo<'a>, ctx: &SchemaContext<'a>) -> St
         out.push_str("        let client = self.client;\n");
         out.push_str("        let base_filters = filters.unwrap_or_default();\n");
         out.push_str("        let request_branch = request_branch.map(|b| b.to_string());\n");
-        out.push_str(&format!(
-            "        let query = r#\"{op} {{ {name}{args} {sel} }}\"#;\n",
-            op = op_header,
-            name = query_name,
-            args = field_args,
-            sel = selection
-        ));
+        out.push_str(&query_line);
         out.push_str("        let fetch: BoxFetch<'a, String, (");
         out.push_str(response_type);
         out.push_str(", i64)> = Box::new(move |cursor: Option<String>| -> BoxFutureResult<'a, (");
@@ -559,9 +544,6 @@ fn render_model_client<'a>(model: &ModelInfo<'a>, ctx: &SchemaContext<'a>) -> St
         out.push_str("            let mut page_filters = base_filters.clone();\n");
         out.push_str("            let branch = request_branch.clone();\n");
         out.push_str("            let mut current_offset: i64 = 0;\n");
-        if has_after {
-            out.push_str("            page_filters.after = cursor.clone();\n");
-        }
         if has_offset {
             out.push_str("            let base_offset = page_filters.offset.unwrap_or(0);\n");
             out.push_str("            current_offset = cursor\n");
@@ -591,28 +573,12 @@ fn render_model_client<'a>(model: &ModelInfo<'a>, ctx: &SchemaContext<'a>) -> St
         out.push_str(", String>> {\n");
         out.push_str("            let mut items = Vec::new();\n");
         out.push_str("            let mut next: Option<String> = None;\n");
-        out.push_str(&format!(
-            "            for edge in data.{field}.edges {{\n",
-            field = model_field
+        out.push_str(&render_collect_nodes(
+            &model_field,
+            model.node_boxed,
+            "            ",
         ));
-        out.push_str("                if let Some(node) = edge.node {\n");
-        if model.node_boxed {
-            out.push_str("                    items.push(*node);\n");
-        } else {
-            out.push_str("                    items.push(node);\n");
-        }
-        out.push_str("                }\n");
-        if has_after {
-            out.push_str(
-                "                if let Ok(cursor_value) = serde_json::to_value(&edge.cursor) {\n",
-            );
-            out.push_str("                    if let Some(cursor_str) = cursor_value.as_str() {\n");
-            out.push_str("                        next = Some(cursor_str.to_string());\n");
-            out.push_str("                    }\n");
-            out.push_str("                }\n");
-        }
-        out.push_str("            }\n");
-        if has_offset && !has_after {
+        if has_offset {
             out.push_str("            if !items.is_empty() {\n");
             out.push_str(
                 "                next = Some((current_offset + items.len() as i64).to_string());\n",
@@ -647,17 +613,22 @@ fn render_model_client<'a>(model: &ModelInfo<'a>, ctx: &SchemaContext<'a>) -> St
     out
 }
 
+/// the loop that pushes the nodes of `data.{field}.edges` onto `items`, each line led by `indent`.
+fn render_collect_nodes(field: &str, boxed: bool, indent: &str) -> String {
+    let node = if boxed { "*node" } else { "node" };
+    let mut out = String::new();
+    out.push_str(&format!("{indent}for edge in data.{field}.edges {{\n"));
+    out.push_str(&format!("{indent}    if let Some(node) = edge.node {{\n"));
+    out.push_str(&format!("{indent}        items.push({node});\n"));
+    out.push_str(&format!("{indent}    }}\n"));
+    out.push_str(&format!("{indent}}}\n"));
+    out
+}
+
 fn render_mutation_helpers<'a>(model: &ModelInfo<'a>, ctx: &SchemaContext<'a>) -> String {
     let mut out = String::new();
-    let mutations = [
-        ("create", &model.create),
-        ("update", &model.update),
-        ("upsert", &model.upsert),
-        ("delete", &model.delete),
-    ];
-
-    for (name, field_opt) in mutations {
-        let Some(field) = field_opt else { continue };
+    for (&slot, field) in &model.mutations {
+        let name = slot.suffix().to_ascii_lowercase();
         let field_name = field.name.clone();
         let vars_def = render_variable_defs(&field.arguments);
         let field_args = render_field_args(&field.arguments);
@@ -683,7 +654,7 @@ fn render_mutation_helpers<'a>(model: &ModelInfo<'a>, ctx: &SchemaContext<'a>) -
         }
         method_args.push("request_branch: Option<&str>".to_string());
 
-        let ret = if name == "delete" {
+        let ret = if slot == Slot::Delete {
             "bool".to_string()
         } else {
             object_type.clone()
@@ -713,7 +684,7 @@ fn render_mutation_helpers<'a>(model: &ModelInfo<'a>, ctx: &SchemaContext<'a>) -
             "        let payload = data.{field}.ok_or_else(|| Error::Config(\"missing payload\".to_string()))?;\n",
             field = response_field
         ));
-        if name == "delete" {
+        if slot == Slot::Delete {
             out.push_str("        Ok(payload.ok.unwrap_or(false))\n");
         } else {
             out.push_str("        let object = payload.object.ok_or_else(|| Error::Config(\"missing object\".to_string()))?;\n");
@@ -1257,12 +1228,18 @@ mod codegen_name_tests {
         "#;
         let doc = parse_schema::<String>(schema).unwrap();
         let ctx = SchemaContext::new(&doc);
-        let models = collect_models(&ctx);
+        let models = &ctx.models;
         let widget = &models["Widget"];
-        assert!(widget.create.is_some());
-        assert!(widget.update.is_none(), "non-null `object`");
-        assert!(widget.upsert.is_none(), "non-null payload");
-        assert!(widget.delete.is_some());
+        assert!(widget.mutations.contains_key(&Slot::Create));
+        assert!(
+            !widget.mutations.contains_key(&Slot::Update),
+            "non-null `object`"
+        );
+        assert!(
+            !widget.mutations.contains_key(&Slot::Upsert),
+            "non-null payload"
+        );
+        assert!(widget.mutations.contains_key(&Slot::Delete));
         assert!(!models.contains_key("Gadget"));
         assert!(
             !models.contains_key("Gizmo"),
@@ -1481,8 +1458,11 @@ mod codegen_name_tests {
             );
         }
 
-        let models = collect_models(&ctx);
-        assert!(models["Group"].update.is_none(), "interface `object`");
+        let models = &ctx.models;
+        assert!(
+            !models["Group"].mutations.contains_key(&Slot::Update),
+            "interface `object`"
+        );
         let modules = render_api_modules(&ctx);
         let group_rs = &modules["group"];
         assert!(group_rs.contains("-> Result<Vec<Group>> {"));

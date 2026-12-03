@@ -1,6 +1,6 @@
 //! schema index and identifier claiming
 
-use crate::conventions::{collect_models, relationships, Relationships};
+use crate::conventions::{collect_models, relationships, ModelInfo, Relationships};
 use crate::selection::required_fields;
 use graphql_parser::schema::{Definition, Document, Field, InputValue, TypeDefinition};
 use std::collections::{BTreeMap, BTreeSet};
@@ -21,6 +21,7 @@ pub(crate) struct SchemaContext<'a> {
     pub(crate) relationship_edges: BTreeSet<String>,
     pub(crate) relationship_wrappers: BTreeSet<String>,
     pub(crate) required: BTreeMap<String, BTreeSet<String>>,
+    pub(crate) models: BTreeMap<String, ModelInfo<'a>>,
 }
 
 /// the struct every relationship peer is read into.
@@ -112,7 +113,7 @@ impl<'a> SchemaContext<'a> {
             .collect();
         let type_idents = types
             .keys()
-            .map(|name| (name.clone(), claim(&mut taken, name)))
+            .map(|name| (name.clone(), claim(&mut taken, name, str::to_string)))
             .collect();
         let mut ctx = Self {
             types,
@@ -130,19 +131,21 @@ impl<'a> SchemaContext<'a> {
             relationship_edges: BTreeSet::new(),
             relationship_wrappers: BTreeSet::new(),
             required: BTreeMap::new(),
+            models: BTreeMap::new(),
         };
         let Relationships { edges, wrappers } = relationships(&ctx);
         ctx.relationship_edges = edges;
         ctx.relationship_wrappers = wrappers;
         ctx.required = required_fields(&ctx);
+        ctx.models = collect_models(&ctx);
         ctx.claim_helper_idents(taken);
         ctx
     }
 
     /// names the generated structs from what the schema's types left in `taken`.
     fn claim_helper_idents(&mut self, mut taken: BTreeSet<String>) {
-        let models = collect_models(self);
-        let namespaces: BTreeSet<String> = models
+        let namespaces: BTreeSet<String> = self
+            .models
             .values()
             .map(|model| to_snake(&model.namespace))
             .collect();
@@ -150,7 +153,7 @@ impl<'a> SchemaContext<'a> {
             .iter()
             .map(|ns| format!("{}Api", to_rust_ident(ns)))
             .collect();
-        for model in models.keys() {
+        for model in self.models.keys() {
             helpers.push(format!("{model}Client"));
             helpers.push(format!("{model}Filters"));
         }
@@ -171,12 +174,16 @@ impl<'a> SchemaContext<'a> {
             }
         }
         for name in helpers {
-            let ident = claim(&mut taken, &name);
+            let ident = claim(&mut taken, &name, str::to_string);
             self.helper_idents.insert(name, ident);
         }
         root_fields.sort_by_key(|(_, field)| to_snake(field) != *field);
         for (is_mutation, field) in root_fields {
-            let ident = claim(&mut taken, &format!("{}Response", to_rust_ident(&field)));
+            let ident = claim(
+                &mut taken,
+                &format!("{}Response", to_rust_ident(&field)),
+                str::to_string,
+            );
             self.response_idents.insert((is_mutation, field), ident);
         }
     }
@@ -317,25 +324,21 @@ pub(crate) fn scope_idents<'n>(
     let (converted, rest): (Vec<usize>, Vec<usize>) =
         (0..names.len()).partition(|&i| convert(names[i]) == names[i]);
     for i in converted.into_iter().chain(rest) {
-        let mut base = convert(names[i]);
-        out[i] = loop {
-            let ident = escape(&base);
-            if taken.insert(ident.clone()) {
-                break ident;
-            }
-            base.push('_');
-        };
+        out[i] = claim(&mut taken, &convert(names[i]), escape);
     }
     out
 }
 
-/// the first of `name`, `name_`, `name__`, … that is neither a keyword nor in `taken`, added to `taken`.
-fn claim(taken: &mut BTreeSet<String>, name: &str) -> String {
-    let mut ident = name.to_string();
-    while is_rust_keyword(&ident) || !taken.insert(ident.clone()) {
-        ident.push('_');
+/// the first of `escape(name)`, `escape(name_)`, … that is neither a keyword nor in `taken`, added to `taken`.
+fn claim(taken: &mut BTreeSet<String>, name: &str, escape: fn(&str) -> String) -> String {
+    let mut base = name.to_string();
+    loop {
+        let ident = escape(&base);
+        if !is_rust_keyword(&ident) && taken.insert(ident.clone()) {
+            return ident;
+        }
+        base.push('_');
     }
-    ident
 }
 
 /// `scope_names` for a generated method's arguments, beside its own `request_branch` and `vars`.
@@ -524,7 +527,6 @@ mod scope_name_tests {
             "        if let Some(value) = &self.after_ {\n            vars.insert(\"After\"",
             "        if let Some(value) = &self.after {\n            vars.insert(\"after\"",
             "        if let Some(value) = &self.type_ {\n            vars.insert(\"Type\"",
-            "            page_filters.after = cursor.clone();\n",
         ] {
             assert!(infra.contains(line), "missing `{line}` in infra");
         }
@@ -561,11 +563,11 @@ mod type_name_tests {
     #[test]
     fn test_claim_skips_keywords_and_taken_names() {
         let mut taken = BTreeSet::from(["Error".to_string()]);
-        assert_eq!(claim(&mut taken, "Error"), "Error_");
-        assert_eq!(claim(&mut taken, "Error"), "Error__");
-        assert_eq!(claim(&mut taken, "Self"), "Self_");
-        assert_eq!(claim(&mut taken, "type"), "type_");
-        assert_eq!(claim(&mut taken, "Device"), "Device");
+        assert_eq!(claim(&mut taken, "Error", str::to_string), "Error_");
+        assert_eq!(claim(&mut taken, "Error", str::to_string), "Error__");
+        assert_eq!(claim(&mut taken, "Self", str::to_string), "Self_");
+        assert_eq!(claim(&mut taken, "type", str::to_string), "type_");
+        assert_eq!(claim(&mut taken, "Device", str::to_string), "Device");
     }
 
     #[test]

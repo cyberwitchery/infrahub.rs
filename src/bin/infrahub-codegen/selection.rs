@@ -22,6 +22,9 @@ pub(crate) fn selection_for_field(field: &Field<String>, ctx: &SchemaContext) ->
     format!(" {}", selection_for_type(&base, ctx, &mut stack, 0))
 }
 
+/// the depth past which a selection takes only what its struct requires.
+const MAX_DEPTH: usize = 3;
+
 /// how much of an object a selection takes.
 #[derive(Clone, Copy, PartialEq)]
 enum Cut {
@@ -40,7 +43,7 @@ pub(crate) fn selection_for_type(
     let Some(TypeDefinition::Object(obj)) = ctx.types.get(type_name) else {
         return "{ __typename }".to_string();
     };
-    let cut = if depth > 3 || stack.contains(type_name) {
+    let cut = if depth > MAX_DEPTH || stack.contains(type_name) {
         Cut::Required
     } else {
         Cut::Full
@@ -70,7 +73,9 @@ pub(crate) fn selection_for_type(
             fields.push(format!("{} {}", field.name, peer));
         } else if ctx.objects.contains(&field_base) {
             // a nullable object the cap would cut short is left out rather than half-selected
-            if depth >= 3 && is_optional(&field.field_type) && has_required_fields(&field_base, ctx)
+            if depth >= MAX_DEPTH
+                && is_optional(&field.field_type)
+                && has_required_fields(&field_base, ctx)
             {
                 continue;
             }
@@ -85,7 +90,11 @@ pub(crate) fn selection_for_type(
         stack.remove(type_name);
     }
 
-    if cut == Cut::Required && !inserted && depth <= 3 && fields.is_empty() && selects_id(obj, ctx)
+    if cut == Cut::Required
+        && !inserted
+        && depth <= MAX_DEPTH
+        && fields.is_empty()
+        && selects_id(obj, ctx)
     {
         // a repeat keeps the id it needs to be told apart, as before the cap selected required fields
         return "{ id }".to_string();

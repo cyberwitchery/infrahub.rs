@@ -16,10 +16,45 @@ pub(crate) struct ModelInfo<'a> {
     pub(crate) query_return: Option<String>,
     pub(crate) node_type: String,
     pub(crate) node_boxed: bool,
-    pub(crate) create: Option<Field<'a, String>>,
-    pub(crate) update: Option<Field<'a, String>>,
-    pub(crate) upsert: Option<Field<'a, String>>,
-    pub(crate) delete: Option<Field<'a, String>>,
+    pub(crate) mutations: BTreeMap<Slot, Field<'a, String>>,
+}
+
+impl<'a> ModelInfo<'a> {
+    fn new(name: &str, ctx: &SchemaContext<'a>) -> Self {
+        let (node_type, node_boxed) = node_type_for_model(name, ctx);
+        ModelInfo {
+            name: name.to_string(),
+            namespace: namespace_from_type(name),
+            query_field: None,
+            query_return: None,
+            node_type,
+            node_boxed,
+            mutations: BTreeMap::new(),
+        }
+    }
+}
+
+/// the mutations a model's client wraps, in the order it declares them.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub(crate) enum Slot {
+    Create,
+    Update,
+    Upsert,
+    Delete,
+}
+
+impl Slot {
+    const ALL: [Slot; 4] = [Slot::Create, Slot::Update, Slot::Upsert, Slot::Delete];
+
+    /// the suffix of the mutation field that fills the slot.
+    pub(crate) fn suffix(self) -> &'static str {
+        match self {
+            Slot::Create => "Create",
+            Slot::Update => "Update",
+            Slot::Upsert => "Upsert",
+            Slot::Delete => "Delete",
+        }
+    }
 }
 
 pub(crate) fn collect_models<'a>(ctx: &SchemaContext<'a>) -> BTreeMap<String, ModelInfo<'a>> {
@@ -29,28 +64,11 @@ pub(crate) fn collect_models<'a>(ctx: &SchemaContext<'a>) -> BTreeMap<String, Mo
         for field in &query.fields {
             let return_type = base_type_name(&field.field_type);
             if let Some(model) = return_type.strip_prefix("Paginated") {
-                let namespace = namespace_from_type(model);
-                let (node_type, node_boxed) = node_type_for_model(model, ctx);
-                models
+                let info = models
                     .entry(model.to_string())
-                    .and_modify(|info| {
-                        info.query_field = Some(field.clone());
-                        info.query_return = Some(return_type.clone());
-                        info.node_type = node_type.clone();
-                        info.node_boxed = node_boxed;
-                    })
-                    .or_insert(ModelInfo {
-                        name: model.to_string(),
-                        namespace,
-                        query_field: Some(field.clone()),
-                        query_return: Some(return_type),
-                        node_type,
-                        node_boxed,
-                        create: None,
-                        update: None,
-                        upsert: None,
-                        delete: None,
-                    });
+                    .or_insert_with(|| ModelInfo::new(model, ctx));
+                info.query_field = Some(field.clone());
+                info.query_return = Some(return_type.clone());
             }
         }
     }
@@ -58,42 +76,20 @@ pub(crate) fn collect_models<'a>(ctx: &SchemaContext<'a>) -> BTreeMap<String, Mo
     if let Some(mutation_name) = &ctx.mutation_type {
         if let Some(TypeDefinition::Object(mutation)) = ctx.types.get(mutation_name) {
             for field in &mutation.fields {
-                let name = field.name.as_str();
-                let (model, slot) = if let Some(model) = name.strip_suffix("Create") {
-                    (model.to_string(), "create")
-                } else if let Some(model) = name.strip_suffix("Update") {
-                    (model.to_string(), "update")
-                } else if let Some(model) = name.strip_suffix("Upsert") {
-                    (model.to_string(), "upsert")
-                } else if let Some(model) = name.strip_suffix("Delete") {
-                    (model.to_string(), "delete")
-                } else {
+                let Some((model, slot)) = Slot::ALL
+                    .into_iter()
+                    .find_map(|slot| Some((field.name.strip_suffix(slot.suffix())?, slot)))
+                else {
                     continue;
                 };
                 if !mutation_fits_slot(field, slot, ctx) {
                     continue;
                 }
-                let namespace = namespace_from_type(&model);
-                let (node_type, node_boxed) = node_type_for_model(&model, ctx);
-                let entry = models.entry(model.clone()).or_insert(ModelInfo {
-                    name: model.clone(),
-                    namespace,
-                    query_field: None,
-                    query_return: None,
-                    node_type,
-                    node_boxed,
-                    create: None,
-                    update: None,
-                    upsert: None,
-                    delete: None,
-                });
-                match slot {
-                    "create" => entry.create = Some(field.clone()),
-                    "update" => entry.update = Some(field.clone()),
-                    "upsert" => entry.upsert = Some(field.clone()),
-                    "delete" => entry.delete = Some(field.clone()),
-                    _ => {}
-                }
+                models
+                    .entry(model.to_string())
+                    .or_insert_with(|| ModelInfo::new(model, ctx))
+                    .mutations
+                    .insert(slot, field.clone());
             }
         }
     }
@@ -102,21 +98,22 @@ pub(crate) fn collect_models<'a>(ctx: &SchemaContext<'a>) -> BTreeMap<String, Mo
 }
 
 /// whether the payload has the nullable `object` (or `ok: Boolean` for delete) the helper reads.
-fn mutation_fits_slot(field: &Field<String>, slot: &str, ctx: &SchemaContext) -> bool {
+fn mutation_fits_slot(field: &Field<String>, slot: Slot, ctx: &SchemaContext) -> bool {
     let Type::NamedType(payload) = &field.field_type else {
         return false;
     };
     let Some(TypeDefinition::Object(obj)) = ctx.types.get(payload) else {
         return false;
     };
-    let wanted = if slot == "delete" { "ok" } else { "object" };
+    let delete = slot == Slot::Delete;
+    let wanted = if delete { "ok" } else { "object" };
     obj.fields.iter().any(|f| {
         f.name == wanted
             && is_selected(obj, f, ctx)
             && match &f.field_type {
                 Type::NonNullType(_) => false,
-                Type::NamedType(name) => slot != "delete" || name == "Boolean",
-                Type::ListType(_) => slot != "delete",
+                Type::NamedType(name) => !delete || name == "Boolean",
+                Type::ListType(_) => !delete,
             }
     })
 }

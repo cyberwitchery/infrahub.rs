@@ -45,19 +45,20 @@ pub(crate) fn is_optional(ty: &Type<String>) -> bool {
 }
 
 pub(crate) fn is_scalar_type(name: &str) -> bool {
-    matches!(
-        name,
-        "String"
-            | "Int"
-            | "Float"
-            | "Boolean"
-            | "ID"
-            | "DateTime"
-            | "BigInt"
-            | "GenericScalar"
-            | "FixedGenericScalar"
-            | "Upload"
-    )
+    scalar_rust_type(name).is_some()
+}
+
+/// the rust type of a built-in scalar.
+fn scalar_rust_type(name: &str) -> Option<&'static str> {
+    Some(match name {
+        "String" | "ID" | "DateTime" => "String",
+        "Int" | "BigInt" => "i64",
+        "Float" => "f64",
+        "Boolean" => "bool",
+        "GenericScalar" | "FixedGenericScalar" => "serde_json::Value",
+        "Upload" => "Vec<u8>",
+        _ => return None,
+    })
 }
 
 /// the type `render_types` declares for `field` of `obj`.
@@ -128,32 +129,25 @@ pub(crate) fn rust_type_nonnull(
     match ty {
         Type::ListType(inner) => format!("Vec<{}>", rust_type_nonnull(inner, ctx, input, true)),
         Type::NonNullType(inner) => rust_type_nonnull(inner, ctx, input, in_list),
-        Type::NamedType(name) => match name.as_str() {
-            "String" | "ID" | "DateTime" => "String".to_string(),
-            "Int" => "i64".to_string(),
-            "Float" => "f64".to_string(),
-            "Boolean" => "bool".to_string(),
-            "BigInt" => "i64".to_string(),
-            "GenericScalar" | "FixedGenericScalar" => "serde_json::Value".to_string(),
-            "Upload" => "Vec<u8>".to_string(),
-            _ => {
-                if ctx.enums.contains(name)
-                    || ctx.inputs.contains(name)
-                    || ctx.unions.contains(name)
-                {
-                    ctx.type_ident(name).to_string()
-                } else if ctx.objects.contains(name) {
-                    let ident = ctx.type_ident(name);
-                    if input || in_list {
-                        ident.to_string()
-                    } else {
-                        format!("Box<{ident}>")
-                    }
+        Type::NamedType(name) => {
+            if let Some(scalar) = scalar_rust_type(name) {
+                scalar.to_string()
+            } else if ctx.enums.contains(name)
+                || ctx.inputs.contains(name)
+                || ctx.unions.contains(name)
+            {
+                ctx.type_ident(name).to_string()
+            } else if ctx.objects.contains(name) {
+                let ident = ctx.type_ident(name);
+                if input || in_list {
+                    ident.to_string()
                 } else {
-                    "serde_json::Value".to_string()
+                    format!("Box<{ident}>")
                 }
+            } else {
+                "serde_json::Value".to_string()
             }
-        },
+        }
     }
 }
 

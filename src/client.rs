@@ -111,7 +111,7 @@ impl Client {
         .await
     }
 
-    /// execute a generated operation by name
+    /// execute an [`Operation`]: send its `QUERY` and decode the data into its `Response`
     pub async fn execute_operation<O: Operation>(
         &self,
         variables: Option<serde_json::Value>,
@@ -1170,6 +1170,40 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[cfg_attr(miri, ignore)]
+    #[tokio::test]
+    async fn test_execute_operation_end_to_end() {
+        #[derive(Debug, Deserialize, PartialEq)]
+        struct Named {
+            name: String,
+        }
+
+        struct GetBranch;
+
+        impl Operation for GetBranch {
+            const QUERY: &'static str = "query($name: String!) { branch(name: $name) { name } }";
+            type Response = Named;
+        }
+
+        let (addr, requests) = serve(vec![reply(200, "", r#"{"data":{"name":"dev"}}"#)]);
+        let client = test_client(ClientConfig::new(format!("http://{addr}"), "test-token"));
+        let variables = serde_json::json!({ "name": "dev" });
+        let response = client
+            .execute_operation::<GetBranch>(Some(variables.clone()), Some("dev"))
+            .await
+            .unwrap();
+        assert_eq!(response.data, Some(Named { name: "dev".into() }));
+        let requests = requests.lock().unwrap();
+        assert_eq!(requests.len(), 1);
+        let (head, body) = requests[0].split_once("\r\n\r\n").unwrap();
+        assert_eq!(head.lines().next(), Some("POST /graphql/dev HTTP/1.1"));
+        let body: serde_json::Value = serde_json::from_str(body).unwrap();
+        assert_eq!(
+            body,
+            serde_json::json!({ "query": GetBranch::QUERY, "variables": variables })
+        );
     }
 
     #[cfg_attr(miri, ignore)]

@@ -1,6 +1,6 @@
 use std::collections::BTreeSet;
 
-use graphql_parser::schema::{parse_schema, Definition, TypeDefinition};
+use graphql_parser::schema::{parse_schema, Definition, Field, TypeDefinition};
 use infrahub::{Client, ClientConfig};
 
 fn canonical_definitions(schema: &str) -> BTreeSet<String> {
@@ -8,11 +8,11 @@ fn canonical_definitions(schema: &str) -> BTreeSet<String> {
     for definition in &mut doc.definitions {
         match definition {
             Definition::TypeDefinition(TypeDefinition::Object(ty)) => {
-                ty.fields.sort_by(|a, b| a.name.cmp(&b.name));
+                sort_fields(&mut ty.fields);
                 ty.implements_interfaces.sort();
             }
             Definition::TypeDefinition(TypeDefinition::Interface(ty)) => {
-                ty.fields.sort_by(|a, b| a.name.cmp(&b.name));
+                sort_fields(&mut ty.fields);
                 ty.implements_interfaces.sort();
             }
             Definition::TypeDefinition(TypeDefinition::InputObject(ty)) => {
@@ -22,6 +22,34 @@ fn canonical_definitions(schema: &str) -> BTreeSet<String> {
         }
     }
     doc.definitions.iter().map(ToString::to_string).collect()
+}
+
+fn sort_fields(fields: &mut [Field<'_, String>]) {
+    fields.sort_by(|a, b| a.name.cmp(&b.name));
+    for field in fields {
+        field.arguments.sort_by(|a, b| a.name.cmp(&b.name));
+    }
+}
+
+#[test]
+fn canonical_definitions_ignore_member_order() {
+    let snapshot = "interface I { f(a: Int, b: Int): Int }\n\
+                    type T implements I & J { f(a: Int, b: Int): Int\n g: Int }\n\
+                    input In { a: Int\n b: Int }";
+    let reordered = "interface I { f(b: Int, a: Int): Int }\n\
+                     type T implements J & I { g: Int\n f(b: Int, a: Int): Int }\n\
+                     input In { b: Int\n a: Int }";
+    let retyped = "interface I { f(a: Int, b: String): Int }\n\
+                   type T implements I & J { f(a: Int, b: Int): Int\n g: Int }\n\
+                   input In { a: Int\n b: Int }";
+    assert_eq!(
+        canonical_definitions(snapshot),
+        canonical_definitions(reordered)
+    );
+    assert_ne!(
+        canonical_definitions(snapshot),
+        canonical_definitions(retyped)
+    );
 }
 
 #[cfg_attr(miri, ignore)]

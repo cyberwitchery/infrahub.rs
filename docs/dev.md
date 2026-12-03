@@ -55,5 +55,5 @@ cargo run --features codegen --bin infrahub-codegen -- --schema schema/infrahub.
 ci's `test-client-fresh` job fails when `test-client/src` differs from that
 output after rustfmt, and the integration job's `schema_snapshot` test fails
 when `schema/infrahub.graphql` differs from the pinned Infrahub's schema in
-anything but field and `implements` order. `test-client/` holds only codegen
-output; the hand-written tests for it live in `test-client-tests/`.
+anything but field, argument and `implements` order. `test-client/` holds only
+codegen output; the hand-written tests for it live in `test-client-tests/`.

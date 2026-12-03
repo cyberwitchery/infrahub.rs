@@ -3,7 +3,7 @@
 use crate::cli::Args;
 use crate::conventions::{
     collect_models, is_enum_value_deprecated, model_accessor_name, object_type_for_return,
-    peer_fields, should_skip_field, ModelInfo,
+    peer_fields, should_skip_field, ModelInfo, Slot,
 };
 use crate::schema::{
     method_arg_names, scope_idents, scope_names, to_rust_field, to_rust_ident, to_snake,
@@ -649,15 +649,8 @@ fn render_model_client<'a>(model: &ModelInfo<'a>, ctx: &SchemaContext<'a>) -> St
 
 fn render_mutation_helpers<'a>(model: &ModelInfo<'a>, ctx: &SchemaContext<'a>) -> String {
     let mut out = String::new();
-    let mutations = [
-        ("create", &model.create),
-        ("update", &model.update),
-        ("upsert", &model.upsert),
-        ("delete", &model.delete),
-    ];
-
-    for (name, field_opt) in mutations {
-        let Some(field) = field_opt else { continue };
+    for (&slot, field) in &model.mutations {
+        let name = slot.suffix().to_ascii_lowercase();
         let field_name = field.name.clone();
         let vars_def = render_variable_defs(&field.arguments);
         let field_args = render_field_args(&field.arguments);
@@ -683,7 +676,7 @@ fn render_mutation_helpers<'a>(model: &ModelInfo<'a>, ctx: &SchemaContext<'a>) -
         }
         method_args.push("request_branch: Option<&str>".to_string());
 
-        let ret = if name == "delete" {
+        let ret = if slot == Slot::Delete {
             "bool".to_string()
         } else {
             object_type.clone()
@@ -713,7 +706,7 @@ fn render_mutation_helpers<'a>(model: &ModelInfo<'a>, ctx: &SchemaContext<'a>) -
             "        let payload = data.{field}.ok_or_else(|| Error::Config(\"missing payload\".to_string()))?;\n",
             field = response_field
         ));
-        if name == "delete" {
+        if slot == Slot::Delete {
             out.push_str("        Ok(payload.ok.unwrap_or(false))\n");
         } else {
             out.push_str("        let object = payload.object.ok_or_else(|| Error::Config(\"missing object\".to_string()))?;\n");
@@ -1259,10 +1252,16 @@ mod codegen_name_tests {
         let ctx = SchemaContext::new(&doc);
         let models = collect_models(&ctx);
         let widget = &models["Widget"];
-        assert!(widget.create.is_some());
-        assert!(widget.update.is_none(), "non-null `object`");
-        assert!(widget.upsert.is_none(), "non-null payload");
-        assert!(widget.delete.is_some());
+        assert!(widget.mutations.contains_key(&Slot::Create));
+        assert!(
+            !widget.mutations.contains_key(&Slot::Update),
+            "non-null `object`"
+        );
+        assert!(
+            !widget.mutations.contains_key(&Slot::Upsert),
+            "non-null payload"
+        );
+        assert!(widget.mutations.contains_key(&Slot::Delete));
         assert!(!models.contains_key("Gadget"));
         assert!(
             !models.contains_key("Gizmo"),
@@ -1482,7 +1481,10 @@ mod codegen_name_tests {
         }
 
         let models = collect_models(&ctx);
-        assert!(models["Group"].update.is_none(), "interface `object`");
+        assert!(
+            !models["Group"].mutations.contains_key(&Slot::Update),
+            "interface `object`"
+        );
         let modules = render_api_modules(&ctx);
         let group_rs = &modules["group"];
         assert!(group_rs.contains("-> Result<Vec<Group>> {"));

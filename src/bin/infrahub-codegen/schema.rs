@@ -527,7 +527,6 @@ mod scope_name_tests {
             "        if let Some(value) = &self.after_ {\n            vars.insert(\"After\"",
             "        if let Some(value) = &self.after {\n            vars.insert(\"after\"",
             "        if let Some(value) = &self.type_ {\n            vars.insert(\"Type\"",
-            "            page_filters.after = cursor.clone();\n",
         ] {
             assert!(infra.contains(line), "missing `{line}` in infra");
         }

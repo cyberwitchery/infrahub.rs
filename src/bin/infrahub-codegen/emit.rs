@@ -492,7 +492,6 @@ fn render_model_client<'a>(model: &ModelInfo<'a>, ctx: &SchemaContext<'a>) -> St
         let response_type = ctx.response_ident(false, &query_name);
         let vars_def = render_variable_defs(&query_field.arguments);
         let field_args = render_field_args(&query_field.arguments);
-        let has_after = query_field.arguments.iter().any(|arg| arg.name == "after");
         let has_offset = query_field.arguments.iter().any(|arg| arg.name == "offset");
         let return_type = model
             .query_return
@@ -561,9 +560,6 @@ fn render_model_client<'a>(model: &ModelInfo<'a>, ctx: &SchemaContext<'a>) -> St
         out.push_str("            let mut page_filters = base_filters.clone();\n");
         out.push_str("            let branch = request_branch.clone();\n");
         out.push_str("            let mut current_offset: i64 = 0;\n");
-        if has_after {
-            out.push_str("            page_filters.after = cursor.clone();\n");
-        }
         if has_offset {
             out.push_str("            let base_offset = page_filters.offset.unwrap_or(0);\n");
             out.push_str("            current_offset = cursor\n");
@@ -604,17 +600,8 @@ fn render_model_client<'a>(model: &ModelInfo<'a>, ctx: &SchemaContext<'a>) -> St
             out.push_str("                    items.push(node);\n");
         }
         out.push_str("                }\n");
-        if has_after {
-            out.push_str(
-                "                if let Ok(cursor_value) = serde_json::to_value(&edge.cursor) {\n",
-            );
-            out.push_str("                    if let Some(cursor_str) = cursor_value.as_str() {\n");
-            out.push_str("                        next = Some(cursor_str.to_string());\n");
-            out.push_str("                    }\n");
-            out.push_str("                }\n");
-        }
         out.push_str("            }\n");
-        if has_offset && !has_after {
+        if has_offset {
             out.push_str("            if !items.is_empty() {\n");
             out.push_str(
                 "                next = Some((current_offset + items.len() as i64).to_string());\n",

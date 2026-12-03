@@ -1,5 +1,11 @@
 # changelog
 
+## Unreleased
+
+- ci: check on every push that `test-client` matches what codegen generates from `schema/infrahub.graphql`. the check ran only in the integration job, which is path-filtered and otherwise weekly, so a codegen change could merge with a stale `test-client` (closes #101)
+- ci: the integration job now fails when `schema/infrahub.graphql` differs from the schema the pinned Infrahub serves. field and `implements` order are ignored, since Infrahub prints them in an order that varies between server processes
+- tests: the hand-written tests for the generated client move from `test-client/tests/` to a new `test-client-tests` crate, so `test-client/` holds only codegen output and `cargo fmt` checks the tests
+
 ## 0.6.0 - 2026-11-13
 
 - codegen: `infrahub-codegen` is now behind the `codegen` feature. run it with `cargo run --features codegen --bin infrahub-codegen -- …`. the crate no longer enables reqwest's `blocking` feature, so library users no longer compile its blocking client

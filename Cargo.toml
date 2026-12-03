@@ -1,5 +1,5 @@
 [workspace]
-members = ["test-client"]
+members = ["test-client", "test-client-tests"]
 
 [package]
 name = "infrahub"

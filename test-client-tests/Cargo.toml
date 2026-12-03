@@ -1,0 +1,10 @@
+[package]
+name = "infrahub-test-client-tests"
+edition = "2021"
+publish = false
+
+[dev-dependencies]
+infrahub = { path = ".." }
+infrahub-test-client = { path = "../test-client" }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }

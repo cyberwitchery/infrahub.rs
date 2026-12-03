@@ -543,6 +543,15 @@ dependencies = [
  "infrahub",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "infrahub-test-client-tests"
+version = "0.0.0"
+dependencies = [
+ "infrahub",
+ "infrahub-test-client",
+ "serde_json",
  "tokio",
 ]
 

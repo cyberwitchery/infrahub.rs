@@ -29,7 +29,7 @@ jobs:
         with:
           toolchain: stable
           components: rustfmt
-      - run: cargo fmt -p infrahub --check
+      - run: cargo fmt -p infrahub -p infrahub-test-client-tests --check
 
   clippy:
     name: clippy
@@ -122,6 +122,29 @@ jobs:
         with:
           mode: check
 
+  test-client-fresh:
+    name: test-client-fresh
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+        with:
+          toolchain: stable
+          components: rustfmt
+      - uses: kunobi-ninja/kache-action@061011817fd04b0e460f79d6bb3c115b1fc8f029 # v1
+        with:
+          cache-key-prefix: kache-test-client-fresh
+      - run: |
+          cargo run --features codegen --bin infrahub-codegen -- \
+            --schema schema/infrahub.graphql \
+            --out /tmp/test-client-check \
+            --crate-name infrahub-test-client \
+            --infrahub-path ..
+          # rustfmt both sides so the diff ignores line wrapping
+          cp -r test-client/src /tmp/test-client-committed
+          find /tmp/test-client-committed /tmp/test-client-check/src -name '*.rs' -exec rustfmt --edition 2021 {} +
+          diff -r /tmp/test-client-committed /tmp/test-client-check/src
+
   sbom:
     name: sbom
     uses: cyberwitchery/.github/.github/workflows/sbom.yml@64ffd6a08c3e9626a681c8be1c8ad056765f3b85 # main
@@ -130,7 +153,7 @@ jobs:
 
   success:
     name: success
-    needs: [fmt, clippy, test, doc, deny, coverage, unsafe-budget, sbom]
+    needs: [fmt, clippy, test, doc, deny, coverage, unsafe-budget, test-client-fresh, sbom]
     runs-on: ubuntu-latest
     if: always()
     steps:

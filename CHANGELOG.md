@@ -8,6 +8,7 @@
 - client: `Error` is now `#[non_exhaustive]`, so a `match` on it outside this crate needs a `_` arm (refs #102)
 - client: a schema fetch, schema snapshot fetch or file download that gets a non-success status, and a graphql request that gets one with no graphql errors in its body, now fails with the new `Error::HttpStatus` (status, body and message, displayed as e.g. `http error: schema fetch returned 404 Not Found`) instead of `Error::GraphQl` with empty `errors`. `is_auth_error` and `is_retryable` read its status as they read `GraphQl`'s, so 401 and 403 are auth errors and 429, 500, 502, 503 and 504 are retried. `GraphQl` now always carries graphql errors (refs #102)
 - codegen: the generated `list`, `get_by_id`, `paginate`, `create`, `update`, `upsert` and `delete` now report a response without its `data`, mutation payload or `object` as the new `Error::IncompleteResponse` (`incomplete response: missing data`) instead of `Error::Config` (`config error: missing data`) (refs #102)
+- codegen: the generated `paginate` stops once it has seen as many rows as the response's `count`, so a walk no longer requests an empty page after its last one, and a model that fits in one page takes one request instead of two. an empty page still ends the walk. the rule is the new `infrahub::next_offset`. `list` is now documented as returning every matching row, or one page when the filters set `limit` (fixes #102)
 
 ## 0.6.0 - 2026-11-13
 

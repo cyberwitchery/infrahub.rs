@@ -493,6 +493,7 @@ fn render_model_client<'a>(model: &ModelInfo<'a>, ctx: &SchemaContext<'a>) -> St
         let vars_def = render_variable_defs(&query_field.arguments);
         let field_args = render_field_args(&query_field.arguments);
         let has_offset = query_field.arguments.iter().any(|arg| arg.name == "offset");
+        let has_limit = query_field.arguments.iter().any(|arg| arg.name == "limit");
         let return_type = model
             .query_return
             .clone()
@@ -507,6 +508,11 @@ fn render_model_client<'a>(model: &ModelInfo<'a>, ctx: &SchemaContext<'a>) -> St
             "        let query = r#\"{op_header} {{ {query_name}{field_args} {selection} }}\"#;\n"
         );
 
+        out.push_str(if has_limit {
+            "    /// every row matching `filters`, or one page when `filters` sets `limit`; `paginate` walks the pages\n"
+        } else {
+            "    /// every row matching `filters`\n"
+        });
         out.push_str(&format!(
             "    pub async fn list(&self, filters: Option<{filters_struct}>, request_branch: Option<&str>) -> Result<Vec<{model_type}>> {{\n",
             model_type = model.node_type
@@ -572,18 +578,21 @@ fn render_model_client<'a>(model: &ModelInfo<'a>, ctx: &SchemaContext<'a>) -> St
         out.push_str(&model.node_type);
         out.push_str(", String>> {\n");
         out.push_str("            let mut items = Vec::new();\n");
-        out.push_str("            let mut next: Option<String> = None;\n");
+        if has_offset {
+            out.push_str(&format!(
+                "            let count = {};\n",
+                count_expr(&return_type, &model_field, ctx)
+            ));
+        }
         out.push_str(&render_collect_nodes(
             &model_field,
             model.node_boxed,
             "            ",
         ));
         if has_offset {
-            out.push_str("            if !items.is_empty() {\n");
-            out.push_str(
-                "                next = Some((current_offset + items.len() as i64).to_string());\n",
-            );
-            out.push_str("            }\n");
+            out.push_str("            let next = ::infrahub::next_offset(current_offset, items.len(), count).map(|offset| offset.to_string());\n");
+        } else {
+            out.push_str("            let next: Option<String> = None;\n");
         }
         out.push_str("            Ok(EdgePage { nodes: items, next_cursor: next })\n");
         out.push_str("        });\n");
@@ -611,6 +620,27 @@ fn render_model_client<'a>(model: &ModelInfo<'a>, ctx: &SchemaContext<'a>) -> St
     out.push_str(&render_mutation_helpers(model, ctx));
     out.push_str("}\n\n");
     out
+}
+
+/// `data.{field}`'s `count` as an `Option<i64>`, or `None` when `paginated` has no integer `count`.
+fn count_expr(paginated: &str, field: &str, ctx: &SchemaContext) -> String {
+    let Some(TypeDefinition::Object(obj)) = ctx.types.get(paginated) else {
+        return "None".to_string();
+    };
+    let fields: Vec<_> = obj
+        .fields
+        .iter()
+        .filter(|field| !should_skip_field(field))
+        .collect();
+    let names = scope_names(fields.iter().map(|field| field.name.as_str()), &[]);
+    let Some((count, name)) = fields.iter().zip(&names).find(|(f, _)| f.name == "count") else {
+        return "None".to_string();
+    };
+    match field_rust_type(obj, count, ctx).as_str() {
+        "i64" => format!("Some(data.{field}.{name})"),
+        "Option<i64>" => format!("data.{field}.{name}"),
+        _ => "None".to_string(),
+    }
 }
 
 /// the loop that pushes the nodes of `data.{field}.edges` onto `items`, each line led by `indent`.
@@ -1987,5 +2017,60 @@ mod codegen_name_tests {
             }
         }
         fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn test_paginate_stops_at_count_and_list_doc_names_limit() {
+        let schema = r#"
+            type Query {
+                TestWidget(offset: Int, limit: Int): PaginatedTestWidget
+                TestGadget(offset: Int, limit: Int): PaginatedTestGadget
+                TestSprocket(offset: Int): PaginatedTestSprocket
+                TestThing: PaginatedTestThing
+            }
+            type TestWidget { id: String! }
+            type EdgedTestWidget { node: TestWidget }
+            type PaginatedTestWidget { count: Int! edges: [EdgedTestWidget!]! }
+            type TestGadget { id: String! }
+            type EdgedTestGadget { node: TestGadget }
+            type PaginatedTestGadget { count: Int edges: [EdgedTestGadget!]! }
+            type TestSprocket { id: String! }
+            type EdgedTestSprocket { node: TestSprocket }
+            type PaginatedTestSprocket { edges: [EdgedTestSprocket!]! }
+            type TestThing { id: String! }
+            type EdgedTestThing { node: TestThing }
+            type PaginatedTestThing { count: Int! edges: [EdgedTestThing!]! }
+        "#;
+        let doc = parse_schema::<String>(schema).unwrap();
+        let ctx = SchemaContext::new(&doc);
+        let module = &render_api_modules(&ctx)["test"];
+        let occurrences = |needle: &str| module.matches(needle).count();
+
+        assert_eq!(
+            occurrences("            let count = Some(data.test_widget.count);\n"),
+            1
+        );
+        assert_eq!(
+            occurrences("            let count = data.test_gadget.count;\n"),
+            1
+        );
+        assert_eq!(occurrences("            let count = None;\n"), 1);
+        assert_eq!(occurrences("let count"), 3);
+        assert_eq!(
+            occurrences("            let next = ::infrahub::next_offset(current_offset, items.len(), count).map(|offset| offset.to_string());\n"),
+            3
+        );
+        assert_eq!(
+            occurrences("            let next: Option<String> = None;\n"),
+            1
+        );
+        assert_eq!(
+            occurrences("    /// every row matching `filters`, or one page when `filters` sets `limit`; `paginate` walks the pages\n    pub async fn list("),
+            2
+        );
+        assert_eq!(
+            occurrences("    /// every row matching `filters`\n    pub async fn list("),
+            2
+        );
     }
 }

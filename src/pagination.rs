@@ -149,6 +149,16 @@ where
     }
 }
 
+/// the offset of the page after one that started at `offset` and held `rows`
+/// rows, or `None` when the walk is done
+///
+/// the walk is done on an empty page, or once `offset + rows` reaches `count`,
+/// the total the server reported for the filters, when it reported one.
+pub fn next_offset(offset: i64, rows: usize, count: Option<i64>) -> Option<i64> {
+    let next = offset.checked_add(i64::try_from(rows).ok()?)?;
+    (rows > 0 && count.is_none_or(|count| next < count)).then_some(next)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -481,5 +491,64 @@ mod tests {
 
         assert!(matches!(err, Error::PaginationLimit { max_pages: 0 }));
         assert_eq!(*calls.lock().unwrap(), 0);
+    }
+
+    /// walks `rows` rows `limit` at a time from `start`, the server reporting `count`
+    async fn offset_walk(rows: i64, limit: i64, start: i64, count: Option<i64>) -> (usize, u32) {
+        let calls: Arc<Mutex<u32>> = Arc::new(Mutex::new(0));
+        let calls_fetch = calls.clone();
+
+        let fetch = move |cursor: Option<i64>| {
+            let calls = calls_fetch.clone();
+            async move {
+                *calls.lock().unwrap() += 1;
+                let offset = cursor.unwrap_or(start);
+                let page: Vec<i64> = (offset..rows.max(offset)).take(limit as usize).collect();
+                Ok((page, offset))
+            }
+        };
+        let extract = move |(page, offset): (Vec<i64>, i64)| {
+            let next_cursor = next_offset(offset, page.len(), count);
+            Ok(EdgePage {
+                nodes: page,
+                next_cursor,
+            })
+        };
+
+        let items = Paginator::new(fetch, extract).collect_all().await.unwrap();
+        let calls = *calls.lock().unwrap();
+        (items.len(), calls)
+    }
+
+    #[cfg_attr(miri, ignore)]
+    #[tokio::test]
+    async fn test_offset_walk_stops_at_count() {
+        // (rows, limit, start, count, rows walked, requests)
+        let cases = [
+            (0, 10, 0, Some(0), 0, 1),
+            (3, 10, 0, Some(3), 3, 1),
+            (10, 10, 0, Some(10), 10, 1),
+            (20, 10, 0, Some(20), 20, 2),
+            (21, 10, 0, Some(21), 21, 3),
+            (21, 100, 0, Some(21), 21, 1),
+            (21, 10, 5, Some(21), 16, 2),
+            (21, 10, 25, Some(21), 0, 1),
+            (21, 10, 0, Some(5), 10, 1),
+            (21, 10, 0, Some(15), 20, 2),
+            (10, 10, 0, Some(25), 10, 2),
+            (20, 10, 0, None, 20, 3),
+        ];
+        for (rows, limit, start, count, walked, requests) in cases {
+            assert_eq!(
+                offset_walk(rows, limit, start, count).await,
+                (walked, requests),
+                "rows {rows}, limit {limit}, start {start}, count {count:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn test_next_offset_overflow_ends_walk() {
+        assert_eq!(next_offset(i64::MAX, 1, None), None);
     }
 }

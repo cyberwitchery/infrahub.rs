@@ -130,7 +130,7 @@ impl<'a> LineageOwnerClient<'a> {
         let vars = filters.map(|f| f.to_vars()).transpose()?.unwrap_or_else(|| Value::Object(serde_json::Map::new()));
         let query = r#"query LineageOwner($offset: Int, $limit: Int, $order: OrderInput, $ids: [ID], $any__value: String, $any__values: [String], $any__source__id: ID, $any__owner__id: ID, $any__is_protected: Boolean, $partial_match: Boolean, $node_metadata__created_by__id: ID, $node_metadata__created_by__ids: [ID], $node_metadata__updated_by__id: ID, $node_metadata__updated_by__ids: [ID], $node_metadata__created_at: DateTime, $node_metadata__created_at__before: DateTime, $node_metadata__created_at__after: DateTime, $node_metadata__updated_at: DateTime, $node_metadata__updated_at__before: DateTime, $node_metadata__updated_at__after: DateTime) { LineageOwner(offset: $offset, limit: $limit, order: $order, ids: $ids, any__value: $any__value, any__values: $any__values, any__source__id: $any__source__id, any__owner__id: $any__owner__id, any__is_protected: $any__is_protected, partial_match: $partial_match, node_metadata__created_by__id: $node_metadata__created_by__id, node_metadata__created_by__ids: $node_metadata__created_by__ids, node_metadata__updated_by__id: $node_metadata__updated_by__id, node_metadata__updated_by__ids: $node_metadata__updated_by__ids, node_metadata__created_at: $node_metadata__created_at, node_metadata__created_at__before: $node_metadata__created_at__before, node_metadata__created_at__after: $node_metadata__created_at__after, node_metadata__updated_at: $node_metadata__updated_at, node_metadata__updated_at__before: $node_metadata__updated_at__before, node_metadata__updated_at__after: $node_metadata__updated_at__after) { count edges { node { __typename id hfid display_label } node_metadata { created_at updated_at } } permissions { count edges { node { kind view create update delete } } } } }"#;
         let response = self.client.execute::<LineageOwnerResponse>(query, Some(vars), request_branch).await?;
-        let data = response.data.ok_or_else(|| Error::Config("missing data".to_string()))?;
+        let data = response.data.ok_or_else(|| Error::IncompleteResponse("missing data".to_string()))?;
         let mut items = Vec::new();
         for edge in data.lineage_owner.edges {
             if let Some(node) = edge.node {
@@ -158,7 +158,7 @@ impl<'a> LineageOwnerClient<'a> {
             Box::pin(async move {
             let vars = page_filters.to_vars()?;
                 let response = client.execute::<LineageOwnerResponse>(query, Some(vars), branch.as_deref()).await?;
-                let data = response.data.ok_or_else(|| Error::Config("missing data".to_string()))?;
+                let data = response.data.ok_or_else(|| Error::IncompleteResponse("missing data".to_string()))?;
                 Ok((data, current_offset))
             })
         });
@@ -291,7 +291,7 @@ impl<'a> LineageSourceClient<'a> {
         let vars = filters.map(|f| f.to_vars()).transpose()?.unwrap_or_else(|| Value::Object(serde_json::Map::new()));
         let query = r#"query LineageSource($offset: Int, $limit: Int, $order: OrderInput, $ids: [ID], $any__value: String, $any__values: [String], $any__source__id: ID, $any__owner__id: ID, $any__is_protected: Boolean, $partial_match: Boolean, $node_metadata__created_by__id: ID, $node_metadata__created_by__ids: [ID], $node_metadata__updated_by__id: ID, $node_metadata__updated_by__ids: [ID], $node_metadata__created_at: DateTime, $node_metadata__created_at__before: DateTime, $node_metadata__created_at__after: DateTime, $node_metadata__updated_at: DateTime, $node_metadata__updated_at__before: DateTime, $node_metadata__updated_at__after: DateTime) { LineageSource(offset: $offset, limit: $limit, order: $order, ids: $ids, any__value: $any__value, any__values: $any__values, any__source__id: $any__source__id, any__owner__id: $any__owner__id, any__is_protected: $any__is_protected, partial_match: $partial_match, node_metadata__created_by__id: $node_metadata__created_by__id, node_metadata__created_by__ids: $node_metadata__created_by__ids, node_metadata__updated_by__id: $node_metadata__updated_by__id, node_metadata__updated_by__ids: $node_metadata__updated_by__ids, node_metadata__created_at: $node_metadata__created_at, node_metadata__created_at__before: $node_metadata__created_at__before, node_metadata__created_at__after: $node_metadata__created_at__after, node_metadata__updated_at: $node_metadata__updated_at, node_metadata__updated_at__before: $node_metadata__updated_at__before, node_metadata__updated_at__after: $node_metadata__updated_at__after) { count edges { node { __typename id hfid display_label } node_metadata { created_at updated_at } } permissions { count edges { node { kind view create update delete } } } } }"#;
         let response = self.client.execute::<LineageSourceResponse>(query, Some(vars), request_branch).await?;
-        let data = response.data.ok_or_else(|| Error::Config("missing data".to_string()))?;
+        let data = response.data.ok_or_else(|| Error::IncompleteResponse("missing data".to_string()))?;
         let mut items = Vec::new();
         for edge in data.lineage_source.edges {
             if let Some(node) = edge.node {
@@ -319,7 +319,7 @@ impl<'a> LineageSourceClient<'a> {
             Box::pin(async move {
             let vars = page_filters.to_vars()?;
                 let response = client.execute::<LineageSourceResponse>(query, Some(vars), branch.as_deref()).await?;
-                let data = response.data.ok_or_else(|| Error::Config("missing data".to_string()))?;
+                let data = response.data.ok_or_else(|| Error::IncompleteResponse("missing data".to_string()))?;
                 Ok((data, current_offset))
             })
         });

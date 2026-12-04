@@ -6,6 +6,8 @@
 - ci: the integration job now fails when `schema/infrahub.graphql` differs from the schema the pinned Infrahub serves. field, argument and `implements` order are ignored, since Infrahub prints them in an order that varies between server processes
 - tests: the hand-written tests for the generated client move from `test-client/tests/` to a new `test-client-tests` crate, so `test-client/` holds only codegen output and `cargo fmt` checks the tests
 - client: `Error` is now `#[non_exhaustive]`, so a `match` on it outside this crate needs a `_` arm (refs #102)
+- client: a schema fetch, schema snapshot fetch or file download that gets a non-success status, and a graphql request that gets one with no graphql errors in its body, now fails with the new `Error::HttpStatus` (status, body and message, displayed as e.g. `http error: schema fetch returned 404 Not Found`) instead of `Error::GraphQl` with empty `errors`. `is_auth_error` and `is_retryable` read its status as they read `GraphQl`'s, so 401 and 403 are auth errors and 429, 500, 502, 503 and 504 are retried. `GraphQl` now always carries graphql errors (refs #102)
+- codegen: the generated `list`, `get_by_id`, `paginate`, `create`, `update`, `upsert` and `delete` now report a response without its `data`, mutation payload or `object` as the new `Error::IncompleteResponse` (`incomplete response: missing data`) instead of `Error::Config` (`config error: missing data`) (refs #102)
 
 ## 0.6.0 - 2026-11-13
 

@@ -342,17 +342,8 @@ fn parse_graphql_response<T: DeserializeOwned>(
 ) -> Result<GraphQlResponse<T>> {
     let parsed: GraphQlResponse<T> = match serde_json::from_str(&text) {
         Ok(v) => v,
-        Err(json_err) => {
-            if !status.is_success() {
-                return Err(Error::GraphQl {
-                    status: Some(status.as_u16()),
-                    errors: Vec::new(),
-                    body: text,
-                    message: format!("http {status}: non-JSON response"),
-                });
-            }
-            return Err(json_err.into());
-        }
+        Err(_) if !status.is_success() => return Err(http_status("graphql request", status, text)),
+        Err(json_err) => return Err(json_err.into()),
     };
     if !parsed.errors.is_empty() {
         let message = parsed
@@ -369,15 +360,18 @@ fn parse_graphql_response<T: DeserializeOwned>(
     }
 
     if !status.is_success() {
-        return Err(Error::GraphQl {
-            status: Some(status.as_u16()),
-            errors: Vec::new(),
-            body: text,
-            message: format!("graphql http error: {}", status),
-        });
+        return Err(http_status("graphql request", status, text));
     }
 
     Ok(parsed)
+}
+
+fn http_status(request: &str, status: StatusCode, body: String) -> Error {
+    Error::HttpStatus {
+        status: status.as_u16(),
+        body,
+        message: format!("{request} returned {status}"),
+    }
 }
 
 /// build a multipart form per the graphql multipart request spec.
@@ -425,12 +419,7 @@ fn build_multipart_form(
 
 fn parse_schema_response(status: StatusCode, text: String) -> Result<String> {
     if !status.is_success() {
-        return Err(Error::GraphQl {
-            status: Some(status.as_u16()),
-            errors: Vec::new(),
-            body: text,
-            message: format!("schema http error: {}", status),
-        });
+        return Err(http_status("schema fetch", status, text));
     }
 
     Ok(text)
@@ -441,12 +430,7 @@ fn parse_schema_snapshot_response<T: DeserializeOwned>(
     text: String,
 ) -> Result<T> {
     if !status.is_success() {
-        return Err(Error::GraphQl {
-            status: Some(status.as_u16()),
-            errors: Vec::new(),
-            body: text,
-            message: format!("schema snapshot http error: {}", status),
-        });
+        return Err(http_status("schema snapshot fetch", status, text));
     }
 
     Ok(serde_json::from_str(&text)?)
@@ -467,12 +451,7 @@ fn parse_download(
     status: StatusCode,
     body: std::result::Result<Vec<u8>, String>,
 ) -> Result<Vec<u8>> {
-    body.map_err(|body| Error::GraphQl {
-        status: Some(status.as_u16()),
-        errors: Vec::new(),
-        body,
-        message: format!("file download error: {status}"),
-    })
+    body.map_err(|body| http_status("file download", status, body))
 }
 
 #[cfg(test)]
@@ -511,13 +490,7 @@ mod tests {
             "slow down".to_string(),
         )
         .unwrap_err();
-        assert!(matches!(
-            err,
-            Error::GraphQl {
-                status: Some(429),
-                ..
-            }
-        ));
+        assert!(matches!(err, Error::HttpStatus { status: 429, .. }));
     }
 
     #[test]
@@ -557,25 +530,13 @@ mod tests {
         let text = "{\"data\": null}".to_string();
         let err =
             parse_graphql_response::<serde_json::Value>(StatusCode::BAD_GATEWAY, text).unwrap_err();
-        assert!(matches!(
-            err,
-            Error::GraphQl {
-                status: Some(502),
-                ..
-            }
-        ));
+        assert!(matches!(err, Error::HttpStatus { status: 502, .. }));
     }
 
     #[test]
     fn test_parse_schema_response_error() {
         let err = parse_schema_response(StatusCode::NOT_FOUND, "nope".to_string()).unwrap_err();
-        assert!(matches!(
-            err,
-            Error::GraphQl {
-                status: Some(404),
-                ..
-            }
-        ));
+        assert!(matches!(err, Error::HttpStatus { status: 404, .. }));
     }
 
     #[test]
@@ -632,20 +593,16 @@ mod tests {
             parse_graphql_response::<serde_json::Value>(StatusCode::BAD_GATEWAY, html.clone())
                 .unwrap_err();
         match err {
-            Error::GraphQl {
+            Error::HttpStatus {
                 status,
                 body,
                 message,
-                ..
             } => {
-                assert_eq!(status, Some(502));
+                assert_eq!(status, 502);
                 assert_eq!(body, html);
-                assert!(
-                    message.contains("502"),
-                    "message should contain status code"
-                );
+                assert_eq!(message, "graphql request returned 502 Bad Gateway");
             }
-            other => panic!("expected GraphQl error, got: {other:?}"),
+            other => panic!("expected HttpStatus error, got: {other:?}"),
         }
     }
 
@@ -1053,8 +1010,8 @@ mod tests {
         let operations = r#"{"query":"mutation($file: Upload!) { upload(file: $file) { ok } }","variables":{"file":null}}"#;
         let graphql = "POST /graphql/main HTTP/1.1";
         let file = "GET /api/files/f1?branch=main HTTP/1.1";
-        // (call, status, response body, request line, request body parts, result or (status, message))
-        let cases: [Case; 11] = [
+        // (call, status, response body, request line, request body parts, result or (status, error))
+        let cases: [Case; 12] = [
             (
                 Call::Execute,
                 200,
@@ -1069,7 +1026,15 @@ mod tests {
                 r#"{"errors":[{"message":"boom"}]}"#,
                 graphql,
                 &[query],
-                Err((400, "boom")),
+                Err((400, "graphql error: boom")),
+            ),
+            (
+                Call::Execute,
+                404,
+                "nope",
+                graphql,
+                &[query],
+                Err((404, "http error: graphql request returned 404 Not Found")),
             ),
             (
                 Call::Schema,
@@ -1085,7 +1050,7 @@ mod tests {
                 "nope",
                 "GET /schema.graphql?branch=dev HTTP/1.1",
                 &[],
-                Err((404, "schema http error: 404 Not Found")),
+                Err((404, "http error: schema fetch returned 404 Not Found")),
             ),
             (
                 Call::Snapshot,
@@ -1101,7 +1066,10 @@ mod tests {
                 "nope",
                 "GET /api/schema?branch=main HTTP/1.1",
                 &[],
-                Err((404, "schema snapshot http error: 404 Not Found")),
+                Err((
+                    404,
+                    "http error: schema snapshot fetch returned 404 Not Found",
+                )),
             ),
             (
                 Call::Upload,
@@ -1118,7 +1086,7 @@ mod tests {
                 "nope",
                 file,
                 &[],
-                Err((404, "file download error: 404 Not Found")),
+                Err((404, "http error: file download returned 404 Not Found")),
             ),
             (
                 Call::FileByHfid,
@@ -1143,21 +1111,21 @@ mod tests {
                 .with_default_branch("main");
             let result = run(&test_client(config), call)
                 .await
-                .map_err(|err| match err {
+                .map_err(|err| match &err {
                     Error::GraphQl {
                         status: Some(status),
                         body,
-                        message,
                         ..
-                    } => {
+                    }
+                    | Error::HttpStatus { status, body, .. } => {
                         assert_eq!(body, response, "{call:?} {status}: error body");
-                        (status, message)
+                        (*status, err.to_string())
                     }
                     other => panic!("{call:?} {status}: {other}"),
                 });
             let expected = expected
                 .map(str::to_owned)
-                .map_err(|(status, message)| (status, message.to_owned()));
+                .map_err(|(status, error)| (status, error.to_owned()));
             assert_eq!(result, expected, "{call:?} {status}");
             let requests = requests.lock().unwrap();
             assert_eq!(requests.len(), 1, "{call:?} {status}: requests");
@@ -1229,6 +1197,34 @@ mod tests {
                     waited >= Duration::from_secs(1),
                     "{document}: waited {waited:?}"
                 );
+            }
+        }
+    }
+
+    #[cfg_attr(miri, ignore)]
+    #[tokio::test]
+    async fn test_http_status_errors_through_public_methods() {
+        for call in [Call::Execute, Call::Schema, Call::Snapshot, Call::File] {
+            for status in [401, 403] {
+                let (addr, seen) = serve(vec![reply(status, "", "denied")]);
+                let client = test_client(ClientConfig::new(format!("http://{addr}"), "test-token"));
+                let err = run(&client, call).await.unwrap_err();
+                assert!(
+                    matches!(err, Error::HttpStatus { status: s, .. } if s == status),
+                    "{call:?} {status}: {err:?}"
+                );
+                assert!(err.is_auth_error(), "{call:?} {status}: is_auth_error");
+                assert_eq!(seen.lock().unwrap().len(), 1, "{call:?} {status}: requests");
+            }
+            for status in [429, 503] {
+                let (addr, seen) = serve(vec![
+                    reply(status, "", "busy"),
+                    reply(200, "", r#"{"data":{"ok":true}}"#),
+                ]);
+                let client = test_client(ClientConfig::new(format!("http://{addr}"), "test-token"));
+                let result = run(&client, call).await;
+                assert!(result.is_ok(), "{call:?} {status}: {result:?}");
+                assert_eq!(seen.lock().unwrap().len(), 2, "{call:?} {status}: requests");
             }
         }
     }
@@ -1453,13 +1449,7 @@ mod tests {
             let err = result.unwrap_err();
             assert!(
                 matches!(err, Error::Http(ref e) if e.is_connect())
-                    || matches!(
-                        err,
-                        Error::GraphQl {
-                            status: Some(429),
-                            ..
-                        }
-                    ),
+                    || matches!(err, Error::HttpStatus { status: 429, .. }),
                 "{label}: {err}"
             );
             assert_eq!(

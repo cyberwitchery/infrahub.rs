@@ -12,7 +12,10 @@ const RETRYABLE_STATUSES: &[u16] = &[429, 500, 502, 503, 504];
 pub type Result<T> = std::result::Result<T, Error>;
 
 /// error type for client and codegen helpers
+///
+/// new variants may be added in later releases, so a `match` on it needs a `_` arm.
 #[derive(Debug, thiserror::Error)]
+#[non_exhaustive]
 pub enum Error {
     #[error("config error: {0}")]
     Config(String),
@@ -88,6 +91,24 @@ impl fmt::Display for GraphQlError {
         write!(f, "{}", self.message)
     }
 }
+
+/// ```compile_fail
+/// use infrahub::Error;
+///
+/// fn kind(err: &Error) -> &'static str {
+///     match err {
+///         Error::Config(_) => "config",
+///         Error::Http(_) => "http",
+///         Error::Url(_) => "url",
+///         Error::Json(_) => "json",
+///         Error::PaginationStalled { .. } => "pagination stalled",
+///         Error::PaginationLimit { .. } => "pagination limit",
+///         Error::GraphQl { .. } => "graphql",
+///     }
+/// }
+/// ```
+#[cfg(doctest)]
+struct ExhaustiveMatchOnErrorDoesNotCompile;
 
 #[cfg(test)]
 mod tests {

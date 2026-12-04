@@ -5,6 +5,7 @@
 - ci: check on every push that `test-client` matches what codegen generates from `schema/infrahub.graphql`. the check ran only in the integration job, which is path-filtered and otherwise weekly, so a codegen change could merge with a stale `test-client` (closes #101)
 - ci: the integration job now fails when `schema/infrahub.graphql` differs from the schema the pinned Infrahub serves. field, argument and `implements` order are ignored, since Infrahub prints them in an order that varies between server processes
 - tests: the hand-written tests for the generated client move from `test-client/tests/` to a new `test-client-tests` crate, so `test-client/` holds only codegen output and `cargo fmt` checks the tests
+- client: `Error` is now `#[non_exhaustive]`, so a `match` on it outside this crate needs a `_` arm (refs #102)
 
 ## 0.6.0 - 2026-11-13
 

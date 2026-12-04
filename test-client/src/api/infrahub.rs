@@ -38,9 +38,9 @@ impl<'a> InfrahubAccountTokenClient<'a> {
         let vars = Value::Object(vars);
         let query = r#"mutation InfrahubAccountTokenCreate($data: InfrahubAccountTokenCreateInput!) { InfrahubAccountTokenCreate(data: $data) { ok object { id token { value } } } }"#;
         let response = self.client.execute::<InfrahubAccountTokenCreateResponse>(query, Some(vars), request_branch).await?;
-        let data = response.data.ok_or_else(|| Error::Config("missing data".to_string()))?;
-        let payload = data.infrahub_account_token_create.ok_or_else(|| Error::Config("missing payload".to_string()))?;
-        let object = payload.object.ok_or_else(|| Error::Config("missing object".to_string()))?;
+        let data = response.data.ok_or_else(|| Error::IncompleteResponse("missing data".to_string()))?;
+        let payload = data.infrahub_account_token_create.ok_or_else(|| Error::IncompleteResponse("missing payload".to_string()))?;
+        let object = payload.object.ok_or_else(|| Error::IncompleteResponse("missing object".to_string()))?;
         Ok(*object)
     }
 
@@ -50,8 +50,8 @@ impl<'a> InfrahubAccountTokenClient<'a> {
         let vars = Value::Object(vars);
         let query = r#"mutation InfrahubAccountTokenDelete($data: InfrahubAccountTokenDeleteInput!) { InfrahubAccountTokenDelete(data: $data) { ok } }"#;
         let response = self.client.execute::<InfrahubAccountTokenDeleteResponse>(query, Some(vars), request_branch).await?;
-        let data = response.data.ok_or_else(|| Error::Config("missing data".to_string()))?;
-        let payload = data.infrahub_account_token_delete.ok_or_else(|| Error::Config("missing payload".to_string()))?;
+        let data = response.data.ok_or_else(|| Error::IncompleteResponse("missing data".to_string()))?;
+        let payload = data.infrahub_account_token_delete.ok_or_else(|| Error::IncompleteResponse("missing payload".to_string()))?;
         Ok(payload.ok.unwrap_or(false))
     }
 

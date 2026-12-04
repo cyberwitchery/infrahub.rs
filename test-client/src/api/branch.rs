@@ -47,9 +47,9 @@ impl<'a> BranchClient<'a> {
         let vars = Value::Object(vars);
         let query = r#"mutation BranchCreate($background_execution: Boolean, $context: ContextInput, $data: BranchCreateInput!, $wait_until_completion: Boolean) { BranchCreate(background_execution: $background_execution, context: $context, data: $data, wait_until_completion: $wait_until_completion) { ok object { id name description origin_branch branched_from status graph_version created_at sync_with_git is_default schema_differs_from_default_branch } task { id } } }"#;
         let response = self.client.execute::<BranchCreateResponse>(query, Some(vars), request_branch).await?;
-        let data = response.data.ok_or_else(|| Error::Config("missing data".to_string()))?;
-        let payload = data.branch_create.ok_or_else(|| Error::Config("missing payload".to_string()))?;
-        let object = payload.object.ok_or_else(|| Error::Config("missing object".to_string()))?;
+        let data = response.data.ok_or_else(|| Error::IncompleteResponse("missing data".to_string()))?;
+        let payload = data.branch_create.ok_or_else(|| Error::IncompleteResponse("missing payload".to_string()))?;
+        let object = payload.object.ok_or_else(|| Error::IncompleteResponse("missing object".to_string()))?;
         Ok(*object)
     }
 
@@ -65,8 +65,8 @@ impl<'a> BranchClient<'a> {
         let vars = Value::Object(vars);
         let query = r#"mutation BranchDelete($context: ContextInput, $data: BranchDeleteInput!, $wait_until_completion: Boolean) { BranchDelete(context: $context, data: $data, wait_until_completion: $wait_until_completion) { ok task { id } } }"#;
         let response = self.client.execute::<BranchDeleteResponse>(query, Some(vars), request_branch).await?;
-        let data = response.data.ok_or_else(|| Error::Config("missing data".to_string()))?;
-        let payload = data.branch_delete.ok_or_else(|| Error::Config("missing payload".to_string()))?;
+        let data = response.data.ok_or_else(|| Error::IncompleteResponse("missing data".to_string()))?;
+        let payload = data.branch_delete.ok_or_else(|| Error::IncompleteResponse("missing payload".to_string()))?;
         Ok(payload.ok.unwrap_or(false))
     }
 

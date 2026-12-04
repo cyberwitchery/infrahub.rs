@@ -5,7 +5,7 @@
 use crate::graphql::GraphQlError;
 use std::fmt;
 
-/// graphql response status codes considered transient and worth retrying
+/// http status codes considered transient and worth retrying
 const RETRYABLE_STATUSES: &[u16] = &[429, 500, 502, 503, 504];
 
 /// library result type
@@ -52,6 +52,21 @@ pub enum Error {
         /// top-level message
         message: String,
     },
+
+    /// a non-success response that carries no graphql errors
+    #[error("http error: {message}")]
+    HttpStatus {
+        /// http status code
+        status: u16,
+        /// raw response body
+        body: String,
+        /// the request that failed and its status
+        message: String,
+    },
+
+    /// a successful response without the data the operation needs
+    #[error("incomplete response: {0}")]
+    IncompleteResponse(String),
 }
 
 impl Error {
@@ -62,26 +77,32 @@ impl Error {
             Error::GraphQl {
                 status: Some(401 | 403),
                 ..
+            } | Error::HttpStatus {
+                status: 401 | 403,
+                ..
             }
         )
     }
 
     /// true if the error is transient and the request may succeed on retry
     ///
-    /// config, url, and parse errors are permanent. http errors retry unless
-    /// the request could not be built or the redirect policy rejected it;
-    /// graphql errors retry only on 429, 500, 502, 503, and 504.
+    /// config, url, parse, and incomplete response errors are permanent. http
+    /// errors retry unless the request could not be built or the redirect
+    /// policy rejected it; graphql and http status errors retry only on 429,
+    /// 500, 502, 503, and 504.
     pub fn is_retryable(&self) -> bool {
         match self {
             Error::Config(_)
             | Error::Url(_)
             | Error::Json(_)
             | Error::PaginationStalled { .. }
-            | Error::PaginationLimit { .. } => false,
+            | Error::PaginationLimit { .. }
+            | Error::IncompleteResponse(_) => false,
             Error::Http(err) => !(err.is_builder() || err.is_redirect()),
             Error::GraphQl { status, .. } => {
                 status.is_some_and(|s| RETRYABLE_STATUSES.contains(&s))
             }
+            Error::HttpStatus { status, .. } => RETRYABLE_STATUSES.contains(status),
         }
     }
 }
@@ -104,6 +125,8 @@ impl fmt::Display for GraphQlError {
 ///         Error::PaginationStalled { .. } => "pagination stalled",
 ///         Error::PaginationLimit { .. } => "pagination limit",
 ///         Error::GraphQl { .. } => "graphql",
+///         Error::HttpStatus { .. } => "http status",
+///         Error::IncompleteResponse(_) => "incomplete response",
 ///     }
 /// }
 /// ```
@@ -120,6 +143,14 @@ mod tests {
             Error::GraphQl {
                 status: Some(status),
                 errors: vec![],
+                body: String::new(),
+                message: String::new(),
+            }
+        }
+
+        fn http(status: u16) -> Error {
+            Error::HttpStatus {
+                status,
                 body: String::new(),
                 message: String::new(),
             }
@@ -142,6 +173,22 @@ mod tests {
             ("graphql 400", graphql(400), false, false),
             ("graphql 404", graphql(404), false, false),
             ("graphql 422", graphql(422), false, false),
+            ("http 401", http(401), false, true),
+            ("http 403", http(403), false, true),
+            ("http 429", http(429), true, false),
+            ("http 500", http(500), true, false),
+            ("http 502", http(502), true, false),
+            ("http 503", http(503), true, false),
+            ("http 504", http(504), true, false),
+            ("http 400", http(400), false, false),
+            ("http 404", http(404), false, false),
+            ("http 422", http(422), false, false),
+            (
+                "incomplete response",
+                Error::IncompleteResponse("missing data".into()),
+                false,
+                false,
+            ),
             ("config", Error::Config("bad".into()), false, false),
             (
                 "url",

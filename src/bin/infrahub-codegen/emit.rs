@@ -517,7 +517,7 @@ fn render_model_client<'a>(model: &ModelInfo<'a>, ctx: &SchemaContext<'a>) -> St
             "        let response = self.client.execute::<{}>(query, Some(vars), request_branch).await?;\n",
             response_type
         ));
-        out.push_str("        let data = response.data.ok_or_else(|| Error::Config(\"missing data\".to_string()))?;\n");
+        out.push_str("        let data = response.data.ok_or_else(|| Error::IncompleteResponse(\"missing data\".to_string()))?;\n");
         out.push_str("        let mut items = Vec::new();\n");
         out.push_str(&render_collect_nodes(
             &model_field,
@@ -558,7 +558,7 @@ fn render_model_client<'a>(model: &ModelInfo<'a>, ctx: &SchemaContext<'a>) -> St
             "                let response = client.execute::<{}>(query, Some(vars), branch.as_deref()).await?;\n",
             response_type
         ));
-        out.push_str("                let data = response.data.ok_or_else(|| Error::Config(\"missing data\".to_string()))?;\n");
+        out.push_str("                let data = response.data.ok_or_else(|| Error::IncompleteResponse(\"missing data\".to_string()))?;\n");
         out.push_str("                Ok((data, current_offset))\n");
         out.push_str("            })\n");
         out.push_str("        });\n");
@@ -679,15 +679,15 @@ fn render_mutation_helpers<'a>(model: &ModelInfo<'a>, ctx: &SchemaContext<'a>) -
             "        let response = self.client.execute::<{resp}>(query, Some(vars), request_branch).await?;\n",
             resp = response_type
         ));
-        out.push_str("        let data = response.data.ok_or_else(|| Error::Config(\"missing data\".to_string()))?;\n");
+        out.push_str("        let data = response.data.ok_or_else(|| Error::IncompleteResponse(\"missing data\".to_string()))?;\n");
         out.push_str(&format!(
-            "        let payload = data.{field}.ok_or_else(|| Error::Config(\"missing payload\".to_string()))?;\n",
+            "        let payload = data.{field}.ok_or_else(|| Error::IncompleteResponse(\"missing payload\".to_string()))?;\n",
             field = response_field
         ));
         if slot == Slot::Delete {
             out.push_str("        Ok(payload.ok.unwrap_or(false))\n");
         } else {
-            out.push_str("        let object = payload.object.ok_or_else(|| Error::Config(\"missing object\".to_string()))?;\n");
+            out.push_str("        let object = payload.object.ok_or_else(|| Error::IncompleteResponse(\"missing object\".to_string()))?;\n");
             if object_boxed {
                 out.push_str("        Ok(*object)\n");
             } else {

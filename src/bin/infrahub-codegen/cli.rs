@@ -103,7 +103,7 @@ fn schema_client(url: &str, token: Option<&str>) -> infrahub::Result<Client> {
 
 fn describe_fetch_error(err: infrahub::Error) -> String {
     match &err {
-        infrahub::Error::GraphQl { body, .. } if !body.is_empty() => {
+        infrahub::Error::HttpStatus { body, .. } if !body.is_empty() => {
             format!("{err}: {}", body.chars().take(200).collect::<String>())
         }
         _ => err.to_string(),
@@ -123,14 +123,13 @@ mod fetch_tests {
 
     #[test]
     fn fetch_error_keeps_the_start_of_the_body() {
-        let err = infrahub::Error::GraphQl {
-            status: Some(404),
-            errors: Vec::new(),
+        let err = infrahub::Error::HttpStatus {
+            status: 404,
             body: "x".repeat(300),
-            message: "schema http error: 404 Not Found".to_string(),
+            message: "schema fetch returned 404 Not Found".to_string(),
         };
         let expected = format!(
-            "graphql error: schema http error: 404 Not Found: {}",
+            "http error: schema fetch returned 404 Not Found: {}",
             "x".repeat(200)
         );
         assert_eq!(describe_fetch_error(err), expected);

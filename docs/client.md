@@ -251,7 +251,7 @@ let fetch = |cursor: Option<String>| async {
 let extract = |response| {
     let data = response
         .data
-        .ok_or_else(|| infrahub::Error::Config("missing data".to_string()))?;
+        .ok_or_else(|| infrahub::Error::IncompleteResponse("missing data".to_string()))?;
     let edges = data["Branch"]["edges"].as_array().cloned().unwrap_or_default();
     let mut nodes = Vec::new();
     let mut next = None;

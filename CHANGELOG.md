@@ -1,6 +1,6 @@
 # changelog
 
-## Unreleased
+## 0.7.0 - 2026-12-05
 
 - ci: check on every push that `test-client` matches what codegen generates from `schema/infrahub.graphql`. the check ran only in the integration job, which is path-filtered and otherwise weekly, so a codegen change could merge with a stale `test-client` (closes #101)
 - ci: the integration job now fails when `schema/infrahub.graphql` differs from the schema the pinned Infrahub serves. field, argument and `implements` order are ignored, since Infrahub prints them in an order that varies between server processes

@@ -126,6 +126,7 @@ impl<'a> LineageOwnerClient<'a> {
         Self { client }
     }
 
+    /// every row matching `filters`, or one page when `filters` sets `limit`; `paginate` walks the pages
     pub async fn list(&self, filters: Option<LineageOwnerFilters>, request_branch: Option<&str>) -> Result<Vec<LineageOwner>> {
         let vars = filters.map(|f| f.to_vars()).transpose()?.unwrap_or_else(|| Value::Object(serde_json::Map::new()));
         let query = r#"query LineageOwner($offset: Int, $limit: Int, $order: OrderInput, $ids: [ID], $any__value: String, $any__values: [String], $any__source__id: ID, $any__owner__id: ID, $any__is_protected: Boolean, $partial_match: Boolean, $node_metadata__created_by__id: ID, $node_metadata__created_by__ids: [ID], $node_metadata__updated_by__id: ID, $node_metadata__updated_by__ids: [ID], $node_metadata__created_at: DateTime, $node_metadata__created_at__before: DateTime, $node_metadata__created_at__after: DateTime, $node_metadata__updated_at: DateTime, $node_metadata__updated_at__before: DateTime, $node_metadata__updated_at__after: DateTime) { LineageOwner(offset: $offset, limit: $limit, order: $order, ids: $ids, any__value: $any__value, any__values: $any__values, any__source__id: $any__source__id, any__owner__id: $any__owner__id, any__is_protected: $any__is_protected, partial_match: $partial_match, node_metadata__created_by__id: $node_metadata__created_by__id, node_metadata__created_by__ids: $node_metadata__created_by__ids, node_metadata__updated_by__id: $node_metadata__updated_by__id, node_metadata__updated_by__ids: $node_metadata__updated_by__ids, node_metadata__created_at: $node_metadata__created_at, node_metadata__created_at__before: $node_metadata__created_at__before, node_metadata__created_at__after: $node_metadata__created_at__after, node_metadata__updated_at: $node_metadata__updated_at, node_metadata__updated_at__before: $node_metadata__updated_at__before, node_metadata__updated_at__after: $node_metadata__updated_at__after) { count edges { node { __typename id hfid display_label } node_metadata { created_at updated_at } } permissions { count edges { node { kind view create update delete } } } } }"#;
@@ -164,15 +165,13 @@ impl<'a> LineageOwnerClient<'a> {
         });
         let extract: BoxExtract<'a, LineageOwner, String, (LineageOwnerResponse, i64)> = Box::new(move |(data, current_offset): (LineageOwnerResponse, i64)| -> Result<EdgePage<LineageOwner, String>> {
             let mut items = Vec::new();
-            let mut next: Option<String> = None;
+            let count = Some(data.lineage_owner.count);
             for edge in data.lineage_owner.edges {
                 if let Some(node) = edge.node {
                     items.push(*node);
                 }
             }
-            if !items.is_empty() {
-                next = Some((current_offset + items.len() as i64).to_string());
-            }
+            let next = ::infrahub::next_offset(current_offset, items.len(), count).map(|offset| offset.to_string());
             Ok(EdgePage { nodes: items, next_cursor: next })
         });
         ::infrahub::Paginator::new(fetch, extract)
@@ -287,6 +286,7 @@ impl<'a> LineageSourceClient<'a> {
         Self { client }
     }
 
+    /// every row matching `filters`, or one page when `filters` sets `limit`; `paginate` walks the pages
     pub async fn list(&self, filters: Option<LineageSourceFilters>, request_branch: Option<&str>) -> Result<Vec<LineageSource>> {
         let vars = filters.map(|f| f.to_vars()).transpose()?.unwrap_or_else(|| Value::Object(serde_json::Map::new()));
         let query = r#"query LineageSource($offset: Int, $limit: Int, $order: OrderInput, $ids: [ID], $any__value: String, $any__values: [String], $any__source__id: ID, $any__owner__id: ID, $any__is_protected: Boolean, $partial_match: Boolean, $node_metadata__created_by__id: ID, $node_metadata__created_by__ids: [ID], $node_metadata__updated_by__id: ID, $node_metadata__updated_by__ids: [ID], $node_metadata__created_at: DateTime, $node_metadata__created_at__before: DateTime, $node_metadata__created_at__after: DateTime, $node_metadata__updated_at: DateTime, $node_metadata__updated_at__before: DateTime, $node_metadata__updated_at__after: DateTime) { LineageSource(offset: $offset, limit: $limit, order: $order, ids: $ids, any__value: $any__value, any__values: $any__values, any__source__id: $any__source__id, any__owner__id: $any__owner__id, any__is_protected: $any__is_protected, partial_match: $partial_match, node_metadata__created_by__id: $node_metadata__created_by__id, node_metadata__created_by__ids: $node_metadata__created_by__ids, node_metadata__updated_by__id: $node_metadata__updated_by__id, node_metadata__updated_by__ids: $node_metadata__updated_by__ids, node_metadata__created_at: $node_metadata__created_at, node_metadata__created_at__before: $node_metadata__created_at__before, node_metadata__created_at__after: $node_metadata__created_at__after, node_metadata__updated_at: $node_metadata__updated_at, node_metadata__updated_at__before: $node_metadata__updated_at__before, node_metadata__updated_at__after: $node_metadata__updated_at__after) { count edges { node { __typename id hfid display_label } node_metadata { created_at updated_at } } permissions { count edges { node { kind view create update delete } } } } }"#;
@@ -325,15 +325,13 @@ impl<'a> LineageSourceClient<'a> {
         });
         let extract: BoxExtract<'a, LineageSource, String, (LineageSourceResponse, i64)> = Box::new(move |(data, current_offset): (LineageSourceResponse, i64)| -> Result<EdgePage<LineageSource, String>> {
             let mut items = Vec::new();
-            let mut next: Option<String> = None;
+            let count = Some(data.lineage_source.count);
             for edge in data.lineage_source.edges {
                 if let Some(node) = edge.node {
                     items.push(*node);
                 }
             }
-            if !items.is_empty() {
-                next = Some((current_offset + items.len() as i64).to_string());
-            }
+            let next = ::infrahub::next_offset(current_offset, items.len(), count).map(|offset| offset.to_string());
             Ok(EdgePage { nodes: items, next_cursor: next })
         });
         ::infrahub::Paginator::new(fetch, extract)

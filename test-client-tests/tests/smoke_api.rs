@@ -360,6 +360,22 @@ async fn tag_paginate_with_limit() {
         all.len()
     );
 
+    let filters = infrahub_test_client::api::builtin::BuiltinTagFilters {
+        limit: Some(2),
+        name_values: Some((0..3).map(|i| format!("smoke-page-{i}")).collect()),
+        ..Default::default()
+    };
+    let mut paginator = client
+        .api()
+        .builtin()
+        .tag()
+        .paginate(Some(filters), branch().as_deref());
+    let mut page_sizes = Vec::new();
+    while let Some(page) = paginator.next_page().await.expect("paginate next_page") {
+        page_sizes.push(page.len());
+    }
+    assert_eq!(page_sizes, [2, 1], "the walk should stop at count");
+
     // cleanup
     for id in &ids {
         delete_tag(&client, id).await;

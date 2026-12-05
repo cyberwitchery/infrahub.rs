@@ -159,6 +159,7 @@ the generated crate provides:
 
 - `generated()` for full surface graphql methods
 - `api()` for ergonomic, topic-grouped helpers: `list`, `get_by_id` and `paginate` for each paginated model, plus `create`, `update`, `upsert` and `delete` from the model's `<Model>Create`/`Update`/`Upsert`/`Delete` mutations. `create`, `update` and `upsert` return the payload's `object`, so they are generated only when that field has a concrete type (not an interface); `delete` returns the payload's `ok`. every mutation, helper or not, is a method on `generated()`
+- `list` returns every row matching its filters, or one page when they set `limit`. `paginate` walks the pages, `limit` rows at a time, and stops once it has seen as many rows as the response's `count`, or on an empty page
 - a struct per interface (an infrahub generic such as `CoreGroup`) with the node's `typename`, `id`, `hfid` and `display_label`, all optional, which `list`, `get_by_id` and `paginate` of a generic model return. a relationship returns its peer, whether a concrete model such as an artifact's `definition` or an interface such as a node's `member_of_groups`, as the shared `PeerRef` struct with only the peer's `typename` and `id`, both optional
 - input structs that leave `None` fields out of the request, so an `update` or `upsert` changes only the fields you set. they cannot send an explicit `null` (raw graphql can), and `Some(vec![])` still clears a relationship
 
@@ -301,6 +302,7 @@ use infrahub_generated::ApiClient;
 let client = Client::new(ClientConfig::new("http://localhost:8000", "token"))?;
 let repository_api = client.api().core().repository();
 
+// every repository; a `limit` in the filters makes this one page
 let repositories = repository_api.list(None, None).await?;
 println!("repositories: {}", repositories.len());
 

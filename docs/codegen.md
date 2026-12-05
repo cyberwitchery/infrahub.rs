@@ -70,6 +70,7 @@ use infrahub_generated::ApiClient;
 # async fn example() -> Result<(), Box<dyn std::error::Error>> {
 let client = Client::new(ClientConfig::new("http://localhost:8000", "token"))?;
 let repository_api = client.api().core().repository();
+// every repository; a `limit` in the filters makes this one page
 let repositories = repository_api.list(None, None).await?;
 println!("repositories: {}", repositories.len());
 

@@ -179,11 +179,13 @@ pub(crate) struct Relationships {
 }
 
 pub(crate) fn relationships(ctx: &SchemaContext) -> Relationships {
-    let models: BTreeSet<String> = ctx
-        .objects
+    let models: BTreeSet<String> = fields_of(&ctx.query_type, ctx)
         .iter()
-        .filter_map(|name| edge_node(name, ctx))
-        .filter(|node| ctx.objects.contains(node))
+        .filter_map(|field| {
+            base_type_name(&field.field_type)
+                .strip_prefix("Paginated")
+                .map(str::to_string)
+        })
         .collect();
     let (mut edges, mut wrappers) = (BTreeSet::new(), BTreeSet::new());
     let mut root = BTreeSet::new();

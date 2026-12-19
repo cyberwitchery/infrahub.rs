@@ -317,6 +317,12 @@ pub struct CoreNumberPoolResponse {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CoreNumberPoolRangeResponse {
+    #[serde(rename = "CoreNumberPoolRange")]
+    pub core_number_pool_range: Box<PaginatedCoreNumberPoolRange>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CoreGlobalPermissionResponse {
     #[serde(rename = "CoreGlobalPermission")]
     pub core_global_permission: Box<PaginatedCoreGlobalPermission>,
@@ -605,6 +611,24 @@ pub struct InfrahubIPPrefixGetNextAvailableResponse {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct InfrahubNumberPoolUtilizationResponse {
+    #[serde(rename = "InfrahubNumberPoolUtilization")]
+    pub infrahub_number_pool_utilization: Box<NumberPoolUtilization>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct InfrahubNumberPoolDivisionsResponse {
+    #[serde(rename = "InfrahubNumberPoolDivisions")]
+    pub infrahub_number_pool_divisions: Box<NumberPoolDivisions>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct InfrahubNumberPoolAllocationsResponse {
+    #[serde(rename = "InfrahubNumberPoolAllocations")]
+    pub infrahub_number_pool_allocations: Box<NumberPoolAllocations>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct InfrahubPathTraversalResponse {
     #[serde(rename = "InfrahubPathTraversal")]
     pub infrahub_path_traversal: Box<PathTraversalResultType>,
@@ -625,7 +649,7 @@ pub struct InfrahubUserPreferencesResponse {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct InfrahubGlobalPreferencesResponse {
     #[serde(rename = "InfrahubGlobalPreferences")]
-    pub infrahub_global_preferences: Box<RawPreferencesType>,
+    pub infrahub_global_preferences: Box<GlobalPreferencesType>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -644,6 +668,18 @@ pub struct InfrahubReachableNodesResponse {
 pub struct RelationshipResponse {
     #[serde(rename = "Relationship")]
     pub relationship: Box<Relationships>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct InfrahubRepositoryActivityResponse {
+    #[serde(rename = "InfrahubRepositoryActivity")]
+    pub infrahub_repository_activity: Box<RepositoryActivity>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct InfrahubRepositoryCommitsResponse {
+    #[serde(rename = "InfrahubRepositoryCommits")]
+    pub infrahub_repository_commits: Box<RepositoryCommits>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -704,6 +740,12 @@ pub struct DiffTreeSummaryResponse {
 pub struct InfrahubEventResponse {
     #[serde(rename = "InfrahubEvent")]
     pub infrahub_event: Box<Events>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct InfrahubRepositoryBranchStatusResponse {
+    #[serde(rename = "InfrahubRepositoryBranchStatus")]
+    pub infrahub_repository_branch_status: Box<InfrahubRepositoryBranchStatusType>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -1955,6 +1997,30 @@ pub struct CoreNumberPoolDeleteResponse {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CoreNumberPoolRangeCreateResponse {
+    #[serde(rename = "CoreNumberPoolRangeCreate")]
+    pub core_number_pool_range_create: Option<Box<CoreNumberPoolRangeCreate>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CoreNumberPoolRangeUpdateResponse {
+    #[serde(rename = "CoreNumberPoolRangeUpdate")]
+    pub core_number_pool_range_update: Option<Box<CoreNumberPoolRangeUpdate>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CoreNumberPoolRangeUpsertResponse {
+    #[serde(rename = "CoreNumberPoolRangeUpsert")]
+    pub core_number_pool_range_upsert: Option<Box<CoreNumberPoolRangeUpsert>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CoreNumberPoolRangeDeleteResponse {
+    #[serde(rename = "CoreNumberPoolRangeDelete")]
+    pub core_number_pool_range_delete: Option<Box<CoreNumberPoolRangeDelete>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CoreGlobalPermissionCreateResponse {
     #[serde(rename = "CoreGlobalPermissionCreate")]
     pub core_global_permission_create: Option<Box<CoreGlobalPermissionCreate>>,
@@ -2429,6 +2495,12 @@ pub struct InfrahubTaskCancelResponse {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct InfrahubReadOnlyRepositoryCheckRefsResponse {
+    #[serde(rename = "InfrahubReadOnlyRepositoryCheckRefs")]
+    pub infrahub_read_only_repository_check_refs: Option<Box<ReadOnlyRepositoryCheckRefs>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct InfrahubReadOnlyRepositoryImportLastCommitResponse {
     #[serde(rename = "InfrahubReadOnlyRepositoryImportLastCommit")]
     pub infrahub_read_only_repository_import_last_commit: Option<Box<ReadOnlyRepositoryImportLastCommit>>,
@@ -2438,6 +2510,18 @@ pub struct InfrahubReadOnlyRepositoryImportLastCommitResponse {
 pub struct InfrahubRepositoryProcessResponse {
     #[serde(rename = "InfrahubRepositoryProcess")]
     pub infrahub_repository_process: Option<Box<ProcessRepository>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct InfrahubRepositoryDeliveryRetryResponse {
+    #[serde(rename = "InfrahubRepositoryDeliveryRetry")]
+    pub infrahub_repository_delivery_retry: Option<Box<RepositoryDeliveryRetry>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct InfrahubRepositoryDeliveryAbandonResponse {
+    #[serde(rename = "InfrahubRepositoryDeliveryAbandon")]
+    pub infrahub_repository_delivery_abandon: Option<Box<RepositoryDeliveryAbandon>>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

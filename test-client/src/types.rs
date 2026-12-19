@@ -95,11 +95,37 @@ pub enum EventSortOrder {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub enum InstanceColor {
+    #[serde(rename = "RED")]
+    Red,
+    #[serde(rename = "AMBER")]
+    Amber,
+    #[serde(rename = "GREEN")]
+    Green,
+    #[serde(rename = "BLUE")]
+    Blue,
+    #[serde(rename = "INDIGO")]
+    Indigo,
+    #[serde(rename = "PURPLE")]
+    Purple,
+    #[serde(rename = "GRAY")]
+    Gray,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum OrderDirection {
     #[serde(rename = "ASC")]
     Asc,
     #[serde(rename = "DESC")]
     Desc,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub enum PoolRecordProvenance {
+    #[serde(rename = "ALLOCATED")]
+    Allocated,
+    #[serde(rename = "PROVIDED")]
+    Provided,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -138,6 +164,84 @@ pub enum RelationshipCardinality {
     One,
     #[serde(rename = "MANY")]
     Many,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub enum RepositoryActivityBranchOutcome {
+    #[serde(rename = "IMPORTED")]
+    Imported,
+    #[serde(rename = "FAILED")]
+    Failed,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub enum RepositoryActivityOperation {
+    #[serde(rename = "SYNC")]
+    Sync,
+    #[serde(rename = "REIMPORT")]
+    Reimport,
+    #[serde(rename = "PULL")]
+    Pull,
+    #[serde(rename = "ADD")]
+    Add,
+    #[serde(rename = "BRANCH_CREATE")]
+    BranchCreate,
+    #[serde(rename = "MERGE")]
+    Merge,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub enum RepositoryActivityPhase {
+    #[serde(rename = "FETCHING")]
+    Fetching,
+    #[serde(rename = "BUILDING")]
+    Building,
+    #[serde(rename = "APPLYING")]
+    Applying,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub enum RepositoryCommitState {
+    #[serde(rename = "HEAD")]
+    Head,
+    #[serde(rename = "IMPORTED")]
+    Imported,
+    #[serde(rename = "PENDING")]
+    Pending,
+    #[serde(rename = "HISTORY")]
+    History,
+    #[serde(rename = "UNRELATED")]
+    Unrelated,
+    #[serde(rename = "NOT_ON_BRANCH")]
+    NotOnBranch,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub enum RepositoryGitCondition {
+    #[serde(rename = "IN_SYNC")]
+    InSync,
+    #[serde(rename = "BEHIND")]
+    Behind,
+    #[serde(rename = "REWRITTEN")]
+    Rewritten,
+    #[serde(rename = "ORPHANED")]
+    Orphaned,
+    #[serde(rename = "REF_MISSING")]
+    RefMissing,
+    #[serde(rename = "NO_REMOTE")]
+    NoRemote,
+    #[serde(rename = "NOT_TRACKED")]
+    NotTracked,
+    #[serde(rename = "UNAVAILABLE")]
+    Unavailable,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub enum RepositoryGitUnavailableReason {
+    #[serde(rename = "NOT_CLONED")]
+    NotCloned,
+    #[serde(rename = "NOT_IMPLEMENTED")]
+    NotImplemented,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -1871,6 +1975,7 @@ pub struct CoreMenuItem {
     pub order_weight: Option<Box<NumberAttribute>>,
     pub required_permissions: Option<Box<ListAttribute>>,
     pub section: Option<Box<TextAttribute>>,
+    pub collapsed: Option<Box<CheckboxAttribute>>,
     pub member_of_groups: Box<NestedPaginatedCoreGroup>,
     pub subscriber_of_groups: Box<NestedPaginatedCoreGroup>,
     pub parent: Box<NestedEdgedCoreMenu>,
@@ -2042,9 +2147,9 @@ pub struct CoreNumberPool {
     pub description: Option<Box<TextAttribute>>,
     pub node: Option<Box<TextAttribute>>,
     pub node_attribute: Option<Box<TextAttribute>>,
-    pub start_range: Option<Box<NumberAttribute>>,
-    pub end_range: Option<Box<NumberAttribute>>,
     pub pool_type: Option<Box<TextAttribute>>,
+    pub allocation_scope: Option<Box<ListAttribute>>,
+    pub ranges: Box<NestedPaginatedCoreNumberPoolRange>,
     pub member_of_groups: Box<NestedPaginatedCoreGroup>,
     pub subscriber_of_groups: Box<NestedPaginatedCoreGroup>,
 }
@@ -2058,6 +2163,42 @@ pub struct CoreNumberPoolCreate {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CoreNumberPoolDelete {
     pub ok: Option<bool>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CoreNumberPoolRange {
+    pub id: String,
+    pub hfid: Option<Vec<String>>,
+    pub display_label: Option<String>,
+    pub allocation_weight: Option<Box<NumberAttribute>>,
+    pub start: Option<Box<NumberAttribute>>,
+    pub end: Option<Box<NumberAttribute>>,
+    pub pool: Box<NestedEdgedCoreNumberPool>,
+    pub member_of_groups: Box<NestedPaginatedCoreGroup>,
+    pub subscriber_of_groups: Box<NestedPaginatedCoreGroup>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CoreNumberPoolRangeCreate {
+    pub ok: Option<bool>,
+    pub object: Option<Box<CoreNumberPoolRange>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CoreNumberPoolRangeDelete {
+    pub ok: Option<bool>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CoreNumberPoolRangeUpdate {
+    pub ok: Option<bool>,
+    pub object: Option<Box<CoreNumberPoolRange>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CoreNumberPoolRangeUpsert {
+    pub ok: Option<bool>,
+    pub object: Option<Box<CoreNumberPoolRange>>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -2258,10 +2399,14 @@ pub struct CoreReadOnlyRepository {
     pub location: Option<Box<TextAttribute>>,
     pub internal_status: Option<Box<Dropdown>>,
     pub operational_status: Option<Box<Dropdown>>,
+    pub commit: Option<Box<TextAttribute>>,
     pub sync_status: Option<Box<Dropdown>>,
+    pub last_rewrite_previous_commit: Option<Box<TextAttribute>>,
+    pub last_rewrite_commit: Option<Box<TextAttribute>>,
+    pub last_rewrite_at: Option<Box<TextAttribute>>,
+    pub rewrite_count: Option<Box<NumberAttribute>>,
     #[serde(rename = "ref")]
     pub r#ref: Option<Box<TextAttribute>>,
-    pub commit: Option<Box<TextAttribute>>,
     pub credential: Box<NestedEdgedCoreCredential>,
     pub tags: Box<NestedPaginatedBuiltinTag>,
     pub transformations: Box<NestedPaginatedCoreTransformation>,
@@ -2306,9 +2451,22 @@ pub struct CoreRepository {
     pub location: Option<Box<TextAttribute>>,
     pub internal_status: Option<Box<Dropdown>>,
     pub operational_status: Option<Box<Dropdown>>,
-    pub sync_status: Option<Box<Dropdown>>,
-    pub default_branch: Option<Box<TextAttribute>>,
     pub commit: Option<Box<TextAttribute>>,
+    pub sync_status: Option<Box<Dropdown>>,
+    pub last_rewrite_previous_commit: Option<Box<TextAttribute>>,
+    pub last_rewrite_commit: Option<Box<TextAttribute>>,
+    pub last_rewrite_at: Option<Box<TextAttribute>>,
+    pub rewrite_count: Option<Box<NumberAttribute>>,
+    pub default_branch: Option<Box<TextAttribute>>,
+    pub delivery_status: Option<Box<Dropdown>>,
+    pub delivery_failure_cause: Option<Box<Dropdown>>,
+    pub delivery_error: Option<Box<TextAttribute>>,
+    pub delivery_queue: Option<Box<JSONAttribute>>,
+    pub delivery_held_regeneration: Option<Box<JSONAttribute>>,
+    pub delivery_last_abandonment: Option<Box<JSONAttribute>>,
+    pub delivery_last_delivered_commit: Option<Box<TextAttribute>>,
+    pub delivery_reverted: Option<Box<JSONAttribute>>,
+    pub delivery_progress: Option<Box<JSONAttribute>>,
     pub credential: Box<NestedEdgedCoreCredential>,
     pub tags: Box<NestedPaginatedBuiltinTag>,
     pub transformations: Box<NestedPaginatedCoreTransformation>,
@@ -3358,6 +3516,12 @@ pub struct EdgedCoreNumberPool {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct EdgedCoreNumberPoolRange {
+    pub node: Option<Box<CoreNumberPoolRange>>,
+    pub node_metadata: Option<Box<InfrahubNodeMetadata>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct EdgedCoreObjectComponentTemplate {
     pub node: Option<Box<CoreObjectComponentTemplate>>,
     pub node_metadata: Option<Box<InfrahubNodeMetadata>>,
@@ -3643,6 +3807,14 @@ pub struct FieldsMapping {
 pub struct GeneratorDefinitionRequestRun {
     pub ok: Option<bool>,
     pub task: Option<Box<TaskInfo>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct GlobalPreferencesType {
+    pub date_format: Option<DateFormat>,
+    pub timezone: Option<String>,
+    pub instance_label: Option<String>,
+    pub instance_color: Option<InstanceColor>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -3934,10 +4106,38 @@ pub struct InfrahubRelationshipMetadata {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct InfrahubRepositoryBranchStatus {
+    pub name: Box<RequiredStringValueField>,
+    pub status: Box<StatusField>,
+    pub is_default: Option<Box<NonRequiredBooleanValueField>>,
+    pub sync_with_git: Option<Box<NonRequiredBooleanValueField>>,
+    pub branched_from: Option<Box<NonRequiredStringValueField>>,
+    pub commit: Option<Box<TextAttribute>>,
+    pub sync_status: Option<Box<Dropdown>>,
+    pub internal_status: Option<Box<Dropdown>>,
+    #[serde(rename = "ref")]
+    pub r#ref: Option<Box<TextAttribute>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct InfrahubRepositoryBranchStatusEdge {
+    pub node: Box<InfrahubRepositoryBranchStatus>,
+    pub node_metadata: Box<InfrahubNodeMetadata>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct InfrahubRepositoryBranchStatusType {
+    pub count: i64,
+    pub edges: Vec<InfrahubRepositoryBranchStatusEdge>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct InfrahubSetPreferences {
     pub ok: Option<bool>,
     pub date_format: Option<DateFormat>,
     pub timezone: Option<String>,
+    pub instance_label: Option<String>,
+    pub instance_color: Option<InstanceColor>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -4539,6 +4739,14 @@ pub struct Mutation {
     pub core_number_pool_upsert: Option<Box<CoreNumberPoolUpsert>>,
     #[serde(rename = "CoreNumberPoolDelete")]
     pub core_number_pool_delete: Option<Box<CoreNumberPoolDelete>>,
+    #[serde(rename = "CoreNumberPoolRangeCreate")]
+    pub core_number_pool_range_create: Option<Box<CoreNumberPoolRangeCreate>>,
+    #[serde(rename = "CoreNumberPoolRangeUpdate")]
+    pub core_number_pool_range_update: Option<Box<CoreNumberPoolRangeUpdate>>,
+    #[serde(rename = "CoreNumberPoolRangeUpsert")]
+    pub core_number_pool_range_upsert: Option<Box<CoreNumberPoolRangeUpsert>>,
+    #[serde(rename = "CoreNumberPoolRangeDelete")]
+    pub core_number_pool_range_delete: Option<Box<CoreNumberPoolRangeDelete>>,
     #[serde(rename = "CoreGlobalPermissionCreate")]
     pub core_global_permission_create: Option<Box<CoreGlobalPermissionCreate>>,
     #[serde(rename = "CoreGlobalPermissionUpdate")]
@@ -4697,10 +4905,16 @@ pub struct Mutation {
     pub infrahub_task_retry: Option<Box<InfrahubTaskRetry>>,
     #[serde(rename = "InfrahubTaskCancel")]
     pub infrahub_task_cancel: Option<Box<InfrahubTaskCancel>>,
+    #[serde(rename = "InfrahubReadOnlyRepositoryCheckRefs")]
+    pub infrahub_read_only_repository_check_refs: Option<Box<ReadOnlyRepositoryCheckRefs>>,
     #[serde(rename = "InfrahubReadOnlyRepositoryImportLastCommit")]
     pub infrahub_read_only_repository_import_last_commit: Option<Box<ReadOnlyRepositoryImportLastCommit>>,
     #[serde(rename = "InfrahubRepositoryProcess")]
     pub infrahub_repository_process: Option<Box<ProcessRepository>>,
+    #[serde(rename = "InfrahubRepositoryDeliveryRetry")]
+    pub infrahub_repository_delivery_retry: Option<Box<RepositoryDeliveryRetry>>,
+    #[serde(rename = "InfrahubRepositoryDeliveryAbandon")]
+    pub infrahub_repository_delivery_abandon: Option<Box<RepositoryDeliveryAbandon>>,
     #[serde(rename = "InfrahubRepositoryConnectivity")]
     pub infrahub_repository_connectivity: Option<Box<ValidateRepositoryConnectivity>>,
     #[serde(rename = "InfrahubUpdateComputedAttribute")]
@@ -5169,7 +5383,15 @@ pub struct NestedEdgedCoreNodeTriggerRule {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct NestedEdgedCoreNumberPool {
-    pub node: Option<Box<CoreNumberPool>>,
+    pub node: Option<Box<PeerRef>>,
+    pub node_metadata: Option<Box<InfrahubNodeMetadata>>,
+    pub properties: Option<Box<RelationshipProperty>>,
+    pub relationship_metadata: Option<Box<InfrahubRelationshipMetadata>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct NestedEdgedCoreNumberPoolRange {
+    pub node: Option<Box<PeerRef>>,
     pub node_metadata: Option<Box<InfrahubNodeMetadata>>,
     pub properties: Option<Box<RelationshipProperty>>,
     pub relationship_metadata: Option<Box<InfrahubRelationshipMetadata>>,
@@ -5871,6 +6093,13 @@ pub struct NestedPaginatedCoreNumberPool {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct NestedPaginatedCoreNumberPoolRange {
+    pub count: i64,
+    pub edges: Vec<NestedEdgedCoreNumberPoolRange>,
+    pub permissions: Option<Box<PaginatedObjectPermission>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct NestedPaginatedCoreObjectComponentTemplate {
     pub count: i64,
     pub edges: Option<Vec<NestedEdgedCoreObjectComponentTemplate>>,
@@ -6206,6 +6435,95 @@ pub struct NumberAttribute {
     pub source: Option<serde_json::Value>,
     pub owner: Option<serde_json::Value>,
     pub updated_by: Option<serde_json::Value>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct NumberPoolAllocation {
+    pub value: i64,
+    pub branch: String,
+    pub holder: Box<NumberPoolHolder>,
+    pub identifier: Option<String>,
+    pub provenance: PoolRecordProvenance,
+    pub range: Box<NumberPoolRangeRef>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct NumberPoolAllocations {
+    pub count: i64,
+    pub allocations: Vec<NumberPoolAllocation>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct NumberPoolDivision {
+    pub display_label: String,
+    pub entries: Vec<NumberPoolDivisionEntry>,
+    pub figures: Box<NumberPoolUtilizationFigures>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct NumberPoolDivisionEntry {
+    pub id: String,
+    pub path: String,
+    pub value: serde_json::Value,
+    pub display_label: String,
+    pub peer_kind: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct NumberPoolDivisions {
+    pub count: i64,
+    pub allocation_scope: Vec<NumberPoolScopeElement>,
+    pub divisions: Vec<NumberPoolDivision>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct NumberPoolHolder {
+    pub id: String,
+    pub hfid: Option<Vec<String>>,
+    pub kind: String,
+    pub display_label: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct NumberPoolRangeRef {
+    pub id: String,
+    pub display_label: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct NumberPoolRangeUtilization {
+    pub id: String,
+    pub display_label: String,
+    pub start: i64,
+    pub end: Option<i64>,
+    pub weight: i64,
+    pub figures: Box<NumberPoolUtilizationFigures>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct NumberPoolScopeElement {
+    pub id: String,
+    pub name: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct NumberPoolUtilization {
+    pub id: String,
+    pub display_label: String,
+    pub allocation_scope: Vec<NumberPoolScopeElement>,
+    pub figures: Box<NumberPoolUtilizationFigures>,
+    pub ranges: Vec<NumberPoolRangeUtilization>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct NumberPoolUtilizationFigures {
+    pub size: Option<i64>,
+    pub used: i64,
+    pub used_default_branch: i64,
+    pub used_branches: i64,
+    pub utilization: Option<f64>,
+    pub utilization_default_branch: Option<f64>,
+    pub utilization_branches: Option<f64>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -6608,6 +6926,13 @@ pub struct PaginatedCoreNumberPool {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PaginatedCoreNumberPoolRange {
+    pub count: i64,
+    pub edges: Vec<EdgedCoreNumberPoolRange>,
+    pub permissions: Box<PaginatedObjectPermission>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PaginatedCoreObjectComponentTemplate {
     pub count: i64,
     pub edges: Vec<EdgedCoreObjectComponentTemplate>,
@@ -6963,6 +7288,7 @@ pub struct PoolAllocatedNode {
     pub kind: String,
     pub branch: String,
     pub identifier: Option<String>,
+    pub provenance: Option<PoolRecordProvenance>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -7274,6 +7600,12 @@ pub struct ReachableNodesResultType {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ReadOnlyRepositoryCheckRefs {
+    pub ok: Option<bool>,
+    pub task: Option<Box<TaskInfo>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ReadOnlyRepositoryImportLastCommit {
     pub ok: Option<bool>,
     pub task: Option<Box<TaskInfo>>,
@@ -7332,6 +7664,125 @@ pub struct RelationshipRemove {
 pub struct Relationships {
     pub edges: Vec<RelationshipNode>,
     pub count: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RepositoryActivity {
+    pub repository_id: String,
+    pub active_runs: Box<RepositoryActivityRuns>,
+    pub last_runs: Box<RepositoryActivityLastRuns>,
+    pub lock: Option<Box<RepositoryActivityLock>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RepositoryActivityBranchEdge {
+    pub node: Box<RepositoryActivityBranchNode>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RepositoryActivityBranchNode {
+    pub branch_name: String,
+    pub outcome: RepositoryActivityBranchOutcome,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RepositoryActivityBranches {
+    pub edges: Vec<RepositoryActivityBranchEdge>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RepositoryActivityLastRunEdge {
+    pub node: Box<RepositoryActivityLastRunNode>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RepositoryActivityLastRunNode {
+    pub operation: RepositoryActivityOperation,
+    pub started_at: String,
+    pub finished_at: String,
+    pub branches: Box<RepositoryActivityBranches>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RepositoryActivityLastRuns {
+    pub edges: Vec<RepositoryActivityLastRunEdge>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RepositoryActivityLock {
+    pub worker_id: String,
+    pub requested_at: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RepositoryActivityRunEdge {
+    pub node: Box<RepositoryActivityRunNode>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RepositoryActivityRunNode {
+    pub run_id: String,
+    pub operation: RepositoryActivityOperation,
+    pub phase: Option<RepositoryActivityPhase>,
+    pub branch_name: Option<String>,
+    pub worker_id: String,
+    pub started_at: String,
+    pub updated_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RepositoryActivityRuns {
+    pub edges: Vec<RepositoryActivityRunEdge>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RepositoryCommit {
+    pub hash: String,
+    pub short_hash: String,
+    pub summary: String,
+    pub message: String,
+    pub author_name: String,
+    pub authored_at: String,
+    pub committed_at: String,
+    pub state: RepositoryCommitState,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RepositoryCommitNode {
+    pub node: Box<RepositoryCommit>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RepositoryCommits {
+    pub repository_id: String,
+    pub branch_name: String,
+    pub git_ref: Option<String>,
+    pub condition: RepositoryGitCondition,
+    pub imported_commit: Option<String>,
+    pub remote_head: Option<String>,
+    pub pending_count: Option<i64>,
+    pub fetched_at: Option<String>,
+    pub checked_at: Option<String>,
+    pub unavailable: Option<Box<RepositoryGitUnavailable>>,
+    pub edges: Vec<RepositoryCommitNode>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RepositoryDeliveryAbandon {
+    pub ok: Option<bool>,
+    pub task: Option<Box<TaskInfo>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RepositoryDeliveryRetry {
+    pub ok: Option<bool>,
+    pub task: Option<Box<TaskInfo>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RepositoryGitUnavailable {
+    pub reason: RepositoryGitUnavailableReason,
+    pub message: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

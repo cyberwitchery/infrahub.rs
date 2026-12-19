@@ -1,5 +1,12 @@
 # changelog
 
+## Unreleased
+
+- ci: bump pinned Infrahub version from 1.11.12 to 1.12.7 (closes #111)
+- schema: refresh `schema/infrahub.graphql` from Infrahub 1.12.7 and regenerate `test-client`. 1.12 only adds to the schema (number pool ranges, repository activity and delivery, instance preferences) and deprecates `CoreNumberPool`'s `start_range` and `end_range` in favour of `ranges`; codegen leaves the deprecated fields out, as it does every deprecated field
+- codegen: a list of edges under an edge's `node` that is not a model, such as the `branches` of a run in 1.12's `InfrahubRepositoryActivity`, is no longer read as a relationship, so its `node` is selected and typed as its own struct (`RepositoryActivityBranchNode`, with `branch_name` and `outcome`) instead of a `PeerRef` that came back with only `__typename`. a model is now a type the query root returns as `Paginated<Model>`, as in the rest of codegen; the output for the 1.11 schema is unchanged
+- docs: move the compat table and local quickstart to 1.12.7
+
 ## 0.7.0 - 2026-12-05
 
 - ci: check on every push that `test-client` matches what codegen generates from `schema/infrahub.graphql`. the check ran only in the integration job, which is path-filtered and otherwise weekly, so a codegen change could merge with a stale `test-client` (closes #101)

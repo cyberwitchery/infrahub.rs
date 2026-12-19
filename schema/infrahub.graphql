@@ -1776,8 +1776,27 @@ interface CoreGenericRepository {
   """Connectivity status of the repository"""
   operational_status: Dropdown
 
+  """Current commit hash being tracked"""
+  commit: TextAttribute
+
   """Current synchronization status of the repository"""
   sync_status: Dropdown
+
+  """
+  The commit Infrahub had imported on this branch before the last rewrite
+  """
+  last_rewrite_previous_commit: TextAttribute
+
+  """The commit Infrahub moved this branch onto after the last rewrite"""
+  last_rewrite_commit: TextAttribute
+
+  """When Infrahub detected the last rewrite of this branch"""
+  last_rewrite_at: TextAttribute
+
+  """
+  How many rewrites this branch has seen, including those on the default branch before this branch was created
+  """
+  rewrite_count: NumberAttribute
   credential: NestedEdgedCoreCredential!
   tags(offset: Int, limit: Int, order: OrderInput, ids: [ID], isnull: Boolean, display_label__value: String, display_label__values: [String], display_label__isnull: Boolean, name__value: String, name__values: [String], name__source__id: ID, name__owner__id: ID, name__is_protected: Boolean, description__value: String, description__values: [String], description__source__id: ID, description__owner__id: ID, description__is_protected: Boolean): NestedPaginatedBuiltinTag!
   transformations(offset: Int, limit: Int, order: OrderInput, ids: [ID], isnull: Boolean, display_label__value: String, display_label__values: [String], display_label__isnull: Boolean, name__value: String, name__values: [String], name__source__id: ID, name__owner__id: ID, name__is_protected: Boolean, label__value: String, label__values: [String], label__source__id: ID, label__owner__id: ID, label__is_protected: Boolean, description__value: String, description__values: [String], description__source__id: ID, description__owner__id: ID, description__is_protected: Boolean, timeout__value: BigInt, timeout__values: [BigInt], timeout__source__id: ID, timeout__owner__id: ID, timeout__is_protected: Boolean, fingerprint__value: String, fingerprint__values: [String], fingerprint__source__id: ID, fingerprint__owner__id: ID, fingerprint__is_protected: Boolean, dependencies__value: GenericScalar, dependencies__values: [GenericScalar], dependencies__source__id: ID, dependencies__owner__id: ID, dependencies__is_protected: Boolean, dependencies_complete__value: Boolean, dependencies_complete__values: [Boolean], dependencies_complete__source__id: ID, dependencies_complete__owner__id: ID, dependencies_complete__is_protected: Boolean): NestedPaginatedCoreTransformation!
@@ -2042,12 +2061,17 @@ interface CoreMenu {
 
   """Section where the menu item appears"""
   section: TextAttribute
+
+  """
+  Whether the menu item starts collapsed when it is a nested group in the object menu
+  """
+  collapsed: CheckboxAttribute
   member_of_groups(offset: Int, limit: Int, order: OrderInput, ids: [ID], isnull: Boolean, display_label__value: String, display_label__values: [String], display_label__isnull: Boolean, name__value: String, name__values: [String], name__source__id: ID, name__owner__id: ID, name__is_protected: Boolean, label__value: String, label__values: [String], label__source__id: ID, label__owner__id: ID, label__is_protected: Boolean, description__value: String, description__values: [String], description__source__id: ID, description__owner__id: ID, description__is_protected: Boolean, group_type__value: String, group_type__values: [String], group_type__source__id: ID, group_type__owner__id: ID, group_type__is_protected: Boolean, include_descendants: Boolean): NestedPaginatedCoreGroup!
   subscriber_of_groups(offset: Int, limit: Int, order: OrderInput, ids: [ID], isnull: Boolean, display_label__value: String, display_label__values: [String], display_label__isnull: Boolean, name__value: String, name__values: [String], name__source__id: ID, name__owner__id: ID, name__is_protected: Boolean, label__value: String, label__values: [String], label__source__id: ID, label__owner__id: ID, label__is_protected: Boolean, description__value: String, description__values: [String], description__source__id: ID, description__owner__id: ID, description__is_protected: Boolean, group_type__value: String, group_type__values: [String], group_type__source__id: ID, group_type__owner__id: ID, group_type__is_protected: Boolean, include_descendants: Boolean): NestedPaginatedCoreGroup!
   parent: NestedEdgedCoreMenu!
-  children(offset: Int, limit: Int, order: OrderInput, ids: [ID], isnull: Boolean, display_label__value: String, display_label__values: [String], display_label__isnull: Boolean, namespace__value: String, namespace__values: [String], namespace__source__id: ID, namespace__owner__id: ID, namespace__is_protected: Boolean, name__value: String, name__values: [String], name__source__id: ID, name__owner__id: ID, name__is_protected: Boolean, label__value: String, label__values: [String], label__source__id: ID, label__owner__id: ID, label__is_protected: Boolean, kind__value: String, kind__values: [String], kind__source__id: ID, kind__owner__id: ID, kind__is_protected: Boolean, path__value: String, path__values: [String], path__source__id: ID, path__owner__id: ID, path__is_protected: Boolean, description__value: String, description__values: [String], description__source__id: ID, description__owner__id: ID, description__is_protected: Boolean, icon__value: String, icon__values: [String], icon__source__id: ID, icon__owner__id: ID, icon__is_protected: Boolean, protected__value: Boolean, protected__values: [Boolean], protected__source__id: ID, protected__owner__id: ID, protected__is_protected: Boolean, order_weight__value: BigInt, order_weight__values: [BigInt], order_weight__source__id: ID, order_weight__owner__id: ID, order_weight__is_protected: Boolean, required_permissions__value: GenericScalar, required_permissions__values: [GenericScalar], required_permissions__source__id: ID, required_permissions__owner__id: ID, required_permissions__is_protected: Boolean, section__value: String, section__values: [String], section__source__id: ID, section__owner__id: ID, section__is_protected: Boolean): NestedPaginatedCoreMenu!
-  ancestors(offset: Int, limit: Int, order: OrderInput, ids: [ID], isnull: Boolean, display_label__value: String, display_label__values: [String], display_label__isnull: Boolean, namespace__value: String, namespace__values: [String], namespace__source__id: ID, namespace__owner__id: ID, namespace__is_protected: Boolean, name__value: String, name__values: [String], name__source__id: ID, name__owner__id: ID, name__is_protected: Boolean, label__value: String, label__values: [String], label__source__id: ID, label__owner__id: ID, label__is_protected: Boolean, kind__value: String, kind__values: [String], kind__source__id: ID, kind__owner__id: ID, kind__is_protected: Boolean, path__value: String, path__values: [String], path__source__id: ID, path__owner__id: ID, path__is_protected: Boolean, description__value: String, description__values: [String], description__source__id: ID, description__owner__id: ID, description__is_protected: Boolean, icon__value: String, icon__values: [String], icon__source__id: ID, icon__owner__id: ID, icon__is_protected: Boolean, protected__value: Boolean, protected__values: [Boolean], protected__source__id: ID, protected__owner__id: ID, protected__is_protected: Boolean, order_weight__value: BigInt, order_weight__values: [BigInt], order_weight__source__id: ID, order_weight__owner__id: ID, order_weight__is_protected: Boolean, required_permissions__value: GenericScalar, required_permissions__values: [GenericScalar], required_permissions__source__id: ID, required_permissions__owner__id: ID, required_permissions__is_protected: Boolean, section__value: String, section__values: [String], section__source__id: ID, section__owner__id: ID, section__is_protected: Boolean): NestedPaginatedCoreMenu!
-  descendants(offset: Int, limit: Int, order: OrderInput, ids: [ID], isnull: Boolean, display_label__value: String, display_label__values: [String], display_label__isnull: Boolean, namespace__value: String, namespace__values: [String], namespace__source__id: ID, namespace__owner__id: ID, namespace__is_protected: Boolean, name__value: String, name__values: [String], name__source__id: ID, name__owner__id: ID, name__is_protected: Boolean, label__value: String, label__values: [String], label__source__id: ID, label__owner__id: ID, label__is_protected: Boolean, kind__value: String, kind__values: [String], kind__source__id: ID, kind__owner__id: ID, kind__is_protected: Boolean, path__value: String, path__values: [String], path__source__id: ID, path__owner__id: ID, path__is_protected: Boolean, description__value: String, description__values: [String], description__source__id: ID, description__owner__id: ID, description__is_protected: Boolean, icon__value: String, icon__values: [String], icon__source__id: ID, icon__owner__id: ID, icon__is_protected: Boolean, protected__value: Boolean, protected__values: [Boolean], protected__source__id: ID, protected__owner__id: ID, protected__is_protected: Boolean, order_weight__value: BigInt, order_weight__values: [BigInt], order_weight__source__id: ID, order_weight__owner__id: ID, order_weight__is_protected: Boolean, required_permissions__value: GenericScalar, required_permissions__values: [GenericScalar], required_permissions__source__id: ID, required_permissions__owner__id: ID, required_permissions__is_protected: Boolean, section__value: String, section__values: [String], section__source__id: ID, section__owner__id: ID, section__is_protected: Boolean): NestedPaginatedCoreMenu!
+  children(offset: Int, limit: Int, order: OrderInput, ids: [ID], isnull: Boolean, display_label__value: String, display_label__values: [String], display_label__isnull: Boolean, namespace__value: String, namespace__values: [String], namespace__source__id: ID, namespace__owner__id: ID, namespace__is_protected: Boolean, name__value: String, name__values: [String], name__source__id: ID, name__owner__id: ID, name__is_protected: Boolean, label__value: String, label__values: [String], label__source__id: ID, label__owner__id: ID, label__is_protected: Boolean, kind__value: String, kind__values: [String], kind__source__id: ID, kind__owner__id: ID, kind__is_protected: Boolean, path__value: String, path__values: [String], path__source__id: ID, path__owner__id: ID, path__is_protected: Boolean, description__value: String, description__values: [String], description__source__id: ID, description__owner__id: ID, description__is_protected: Boolean, icon__value: String, icon__values: [String], icon__source__id: ID, icon__owner__id: ID, icon__is_protected: Boolean, protected__value: Boolean, protected__values: [Boolean], protected__source__id: ID, protected__owner__id: ID, protected__is_protected: Boolean, order_weight__value: BigInt, order_weight__values: [BigInt], order_weight__source__id: ID, order_weight__owner__id: ID, order_weight__is_protected: Boolean, required_permissions__value: GenericScalar, required_permissions__values: [GenericScalar], required_permissions__source__id: ID, required_permissions__owner__id: ID, required_permissions__is_protected: Boolean, section__value: String, section__values: [String], section__source__id: ID, section__owner__id: ID, section__is_protected: Boolean, collapsed__value: Boolean, collapsed__values: [Boolean], collapsed__source__id: ID, collapsed__owner__id: ID, collapsed__is_protected: Boolean): NestedPaginatedCoreMenu!
+  ancestors(offset: Int, limit: Int, order: OrderInput, ids: [ID], isnull: Boolean, display_label__value: String, display_label__values: [String], display_label__isnull: Boolean, namespace__value: String, namespace__values: [String], namespace__source__id: ID, namespace__owner__id: ID, namespace__is_protected: Boolean, name__value: String, name__values: [String], name__source__id: ID, name__owner__id: ID, name__is_protected: Boolean, label__value: String, label__values: [String], label__source__id: ID, label__owner__id: ID, label__is_protected: Boolean, kind__value: String, kind__values: [String], kind__source__id: ID, kind__owner__id: ID, kind__is_protected: Boolean, path__value: String, path__values: [String], path__source__id: ID, path__owner__id: ID, path__is_protected: Boolean, description__value: String, description__values: [String], description__source__id: ID, description__owner__id: ID, description__is_protected: Boolean, icon__value: String, icon__values: [String], icon__source__id: ID, icon__owner__id: ID, icon__is_protected: Boolean, protected__value: Boolean, protected__values: [Boolean], protected__source__id: ID, protected__owner__id: ID, protected__is_protected: Boolean, order_weight__value: BigInt, order_weight__values: [BigInt], order_weight__source__id: ID, order_weight__owner__id: ID, order_weight__is_protected: Boolean, required_permissions__value: GenericScalar, required_permissions__values: [GenericScalar], required_permissions__source__id: ID, required_permissions__owner__id: ID, required_permissions__is_protected: Boolean, section__value: String, section__values: [String], section__source__id: ID, section__owner__id: ID, section__is_protected: Boolean, collapsed__value: Boolean, collapsed__values: [Boolean], collapsed__source__id: ID, collapsed__owner__id: ID, collapsed__is_protected: Boolean): NestedPaginatedCoreMenu!
+  descendants(offset: Int, limit: Int, order: OrderInput, ids: [ID], isnull: Boolean, display_label__value: String, display_label__values: [String], display_label__isnull: Boolean, namespace__value: String, namespace__values: [String], namespace__source__id: ID, namespace__owner__id: ID, namespace__is_protected: Boolean, name__value: String, name__values: [String], name__source__id: ID, name__owner__id: ID, name__is_protected: Boolean, label__value: String, label__values: [String], label__source__id: ID, label__owner__id: ID, label__is_protected: Boolean, kind__value: String, kind__values: [String], kind__source__id: ID, kind__owner__id: ID, kind__is_protected: Boolean, path__value: String, path__values: [String], path__source__id: ID, path__owner__id: ID, path__is_protected: Boolean, description__value: String, description__values: [String], description__source__id: ID, description__owner__id: ID, description__is_protected: Boolean, icon__value: String, icon__values: [String], icon__source__id: ID, icon__owner__id: ID, icon__is_protected: Boolean, protected__value: Boolean, protected__values: [Boolean], protected__source__id: ID, protected__owner__id: ID, protected__is_protected: Boolean, order_weight__value: BigInt, order_weight__values: [BigInt], order_weight__source__id: ID, order_weight__owner__id: ID, order_weight__is_protected: Boolean, required_permissions__value: GenericScalar, required_permissions__values: [GenericScalar], required_permissions__source__id: ID, required_permissions__owner__id: ID, required_permissions__is_protected: Boolean, section__value: String, section__values: [String], section__source__id: ID, section__owner__id: ID, section__is_protected: Boolean, collapsed__value: Boolean, collapsed__values: [Boolean], collapsed__source__id: ID, collapsed__owner__id: ID, collapsed__is_protected: Boolean): NestedPaginatedCoreMenu!
 }
 
 """Defines properties for relationships"""
@@ -3023,12 +3047,17 @@ type CoreMenuItem implements CoreMenu & CoreNode {
 
   """Section where the menu item appears"""
   section: TextAttribute
+
+  """
+  Whether the menu item starts collapsed when it is a nested group in the object menu
+  """
+  collapsed: CheckboxAttribute
   member_of_groups(offset: Int, limit: Int, order: OrderInput, ids: [ID], isnull: Boolean, display_label__value: String, display_label__values: [String], display_label__isnull: Boolean, name__value: String, name__values: [String], name__source__id: ID, name__owner__id: ID, name__is_protected: Boolean, label__value: String, label__values: [String], label__source__id: ID, label__owner__id: ID, label__is_protected: Boolean, description__value: String, description__values: [String], description__source__id: ID, description__owner__id: ID, description__is_protected: Boolean, group_type__value: String, group_type__values: [String], group_type__source__id: ID, group_type__owner__id: ID, group_type__is_protected: Boolean, include_descendants: Boolean): NestedPaginatedCoreGroup!
   subscriber_of_groups(offset: Int, limit: Int, order: OrderInput, ids: [ID], isnull: Boolean, display_label__value: String, display_label__values: [String], display_label__isnull: Boolean, name__value: String, name__values: [String], name__source__id: ID, name__owner__id: ID, name__is_protected: Boolean, label__value: String, label__values: [String], label__source__id: ID, label__owner__id: ID, label__is_protected: Boolean, description__value: String, description__values: [String], description__source__id: ID, description__owner__id: ID, description__is_protected: Boolean, group_type__value: String, group_type__values: [String], group_type__source__id: ID, group_type__owner__id: ID, group_type__is_protected: Boolean, include_descendants: Boolean): NestedPaginatedCoreGroup!
   parent: NestedEdgedCoreMenu!
-  children(offset: Int, limit: Int, order: OrderInput, ids: [ID], isnull: Boolean, display_label__value: String, display_label__values: [String], display_label__isnull: Boolean, namespace__value: String, namespace__values: [String], namespace__source__id: ID, namespace__owner__id: ID, namespace__is_protected: Boolean, name__value: String, name__values: [String], name__source__id: ID, name__owner__id: ID, name__is_protected: Boolean, label__value: String, label__values: [String], label__source__id: ID, label__owner__id: ID, label__is_protected: Boolean, kind__value: String, kind__values: [String], kind__source__id: ID, kind__owner__id: ID, kind__is_protected: Boolean, path__value: String, path__values: [String], path__source__id: ID, path__owner__id: ID, path__is_protected: Boolean, description__value: String, description__values: [String], description__source__id: ID, description__owner__id: ID, description__is_protected: Boolean, icon__value: String, icon__values: [String], icon__source__id: ID, icon__owner__id: ID, icon__is_protected: Boolean, protected__value: Boolean, protected__values: [Boolean], protected__source__id: ID, protected__owner__id: ID, protected__is_protected: Boolean, order_weight__value: BigInt, order_weight__values: [BigInt], order_weight__source__id: ID, order_weight__owner__id: ID, order_weight__is_protected: Boolean, required_permissions__value: GenericScalar, required_permissions__values: [GenericScalar], required_permissions__source__id: ID, required_permissions__owner__id: ID, required_permissions__is_protected: Boolean, section__value: String, section__values: [String], section__source__id: ID, section__owner__id: ID, section__is_protected: Boolean): NestedPaginatedCoreMenu!
-  ancestors(offset: Int, limit: Int, order: OrderInput, ids: [ID], isnull: Boolean, display_label__value: String, display_label__values: [String], display_label__isnull: Boolean, namespace__value: String, namespace__values: [String], namespace__source__id: ID, namespace__owner__id: ID, namespace__is_protected: Boolean, name__value: String, name__values: [String], name__source__id: ID, name__owner__id: ID, name__is_protected: Boolean, label__value: String, label__values: [String], label__source__id: ID, label__owner__id: ID, label__is_protected: Boolean, kind__value: String, kind__values: [String], kind__source__id: ID, kind__owner__id: ID, kind__is_protected: Boolean, path__value: String, path__values: [String], path__source__id: ID, path__owner__id: ID, path__is_protected: Boolean, description__value: String, description__values: [String], description__source__id: ID, description__owner__id: ID, description__is_protected: Boolean, icon__value: String, icon__values: [String], icon__source__id: ID, icon__owner__id: ID, icon__is_protected: Boolean, protected__value: Boolean, protected__values: [Boolean], protected__source__id: ID, protected__owner__id: ID, protected__is_protected: Boolean, order_weight__value: BigInt, order_weight__values: [BigInt], order_weight__source__id: ID, order_weight__owner__id: ID, order_weight__is_protected: Boolean, required_permissions__value: GenericScalar, required_permissions__values: [GenericScalar], required_permissions__source__id: ID, required_permissions__owner__id: ID, required_permissions__is_protected: Boolean, section__value: String, section__values: [String], section__source__id: ID, section__owner__id: ID, section__is_protected: Boolean): NestedPaginatedCoreMenu!
-  descendants(offset: Int, limit: Int, order: OrderInput, ids: [ID], isnull: Boolean, display_label__value: String, display_label__values: [String], display_label__isnull: Boolean, namespace__value: String, namespace__values: [String], namespace__source__id: ID, namespace__owner__id: ID, namespace__is_protected: Boolean, name__value: String, name__values: [String], name__source__id: ID, name__owner__id: ID, name__is_protected: Boolean, label__value: String, label__values: [String], label__source__id: ID, label__owner__id: ID, label__is_protected: Boolean, kind__value: String, kind__values: [String], kind__source__id: ID, kind__owner__id: ID, kind__is_protected: Boolean, path__value: String, path__values: [String], path__source__id: ID, path__owner__id: ID, path__is_protected: Boolean, description__value: String, description__values: [String], description__source__id: ID, description__owner__id: ID, description__is_protected: Boolean, icon__value: String, icon__values: [String], icon__source__id: ID, icon__owner__id: ID, icon__is_protected: Boolean, protected__value: Boolean, protected__values: [Boolean], protected__source__id: ID, protected__owner__id: ID, protected__is_protected: Boolean, order_weight__value: BigInt, order_weight__values: [BigInt], order_weight__source__id: ID, order_weight__owner__id: ID, order_weight__is_protected: Boolean, required_permissions__value: GenericScalar, required_permissions__values: [GenericScalar], required_permissions__source__id: ID, required_permissions__owner__id: ID, required_permissions__is_protected: Boolean, section__value: String, section__values: [String], section__source__id: ID, section__owner__id: ID, section__is_protected: Boolean): NestedPaginatedCoreMenu!
+  children(offset: Int, limit: Int, order: OrderInput, ids: [ID], isnull: Boolean, display_label__value: String, display_label__values: [String], display_label__isnull: Boolean, namespace__value: String, namespace__values: [String], namespace__source__id: ID, namespace__owner__id: ID, namespace__is_protected: Boolean, name__value: String, name__values: [String], name__source__id: ID, name__owner__id: ID, name__is_protected: Boolean, label__value: String, label__values: [String], label__source__id: ID, label__owner__id: ID, label__is_protected: Boolean, kind__value: String, kind__values: [String], kind__source__id: ID, kind__owner__id: ID, kind__is_protected: Boolean, path__value: String, path__values: [String], path__source__id: ID, path__owner__id: ID, path__is_protected: Boolean, description__value: String, description__values: [String], description__source__id: ID, description__owner__id: ID, description__is_protected: Boolean, icon__value: String, icon__values: [String], icon__source__id: ID, icon__owner__id: ID, icon__is_protected: Boolean, protected__value: Boolean, protected__values: [Boolean], protected__source__id: ID, protected__owner__id: ID, protected__is_protected: Boolean, order_weight__value: BigInt, order_weight__values: [BigInt], order_weight__source__id: ID, order_weight__owner__id: ID, order_weight__is_protected: Boolean, required_permissions__value: GenericScalar, required_permissions__values: [GenericScalar], required_permissions__source__id: ID, required_permissions__owner__id: ID, required_permissions__is_protected: Boolean, section__value: String, section__values: [String], section__source__id: ID, section__owner__id: ID, section__is_protected: Boolean, collapsed__value: Boolean, collapsed__values: [Boolean], collapsed__source__id: ID, collapsed__owner__id: ID, collapsed__is_protected: Boolean): NestedPaginatedCoreMenu!
+  ancestors(offset: Int, limit: Int, order: OrderInput, ids: [ID], isnull: Boolean, display_label__value: String, display_label__values: [String], display_label__isnull: Boolean, namespace__value: String, namespace__values: [String], namespace__source__id: ID, namespace__owner__id: ID, namespace__is_protected: Boolean, name__value: String, name__values: [String], name__source__id: ID, name__owner__id: ID, name__is_protected: Boolean, label__value: String, label__values: [String], label__source__id: ID, label__owner__id: ID, label__is_protected: Boolean, kind__value: String, kind__values: [String], kind__source__id: ID, kind__owner__id: ID, kind__is_protected: Boolean, path__value: String, path__values: [String], path__source__id: ID, path__owner__id: ID, path__is_protected: Boolean, description__value: String, description__values: [String], description__source__id: ID, description__owner__id: ID, description__is_protected: Boolean, icon__value: String, icon__values: [String], icon__source__id: ID, icon__owner__id: ID, icon__is_protected: Boolean, protected__value: Boolean, protected__values: [Boolean], protected__source__id: ID, protected__owner__id: ID, protected__is_protected: Boolean, order_weight__value: BigInt, order_weight__values: [BigInt], order_weight__source__id: ID, order_weight__owner__id: ID, order_weight__is_protected: Boolean, required_permissions__value: GenericScalar, required_permissions__values: [GenericScalar], required_permissions__source__id: ID, required_permissions__owner__id: ID, required_permissions__is_protected: Boolean, section__value: String, section__values: [String], section__source__id: ID, section__owner__id: ID, section__is_protected: Boolean, collapsed__value: Boolean, collapsed__values: [Boolean], collapsed__source__id: ID, collapsed__owner__id: ID, collapsed__is_protected: Boolean): NestedPaginatedCoreMenu!
+  descendants(offset: Int, limit: Int, order: OrderInput, ids: [ID], isnull: Boolean, display_label__value: String, display_label__values: [String], display_label__isnull: Boolean, namespace__value: String, namespace__values: [String], namespace__source__id: ID, namespace__owner__id: ID, namespace__is_protected: Boolean, name__value: String, name__values: [String], name__source__id: ID, name__owner__id: ID, name__is_protected: Boolean, label__value: String, label__values: [String], label__source__id: ID, label__owner__id: ID, label__is_protected: Boolean, kind__value: String, kind__values: [String], kind__source__id: ID, kind__owner__id: ID, kind__is_protected: Boolean, path__value: String, path__values: [String], path__source__id: ID, path__owner__id: ID, path__is_protected: Boolean, description__value: String, description__values: [String], description__source__id: ID, description__owner__id: ID, description__is_protected: Boolean, icon__value: String, icon__values: [String], icon__source__id: ID, icon__owner__id: ID, icon__is_protected: Boolean, protected__value: Boolean, protected__values: [Boolean], protected__source__id: ID, protected__owner__id: ID, protected__is_protected: Boolean, order_weight__value: BigInt, order_weight__values: [BigInt], order_weight__source__id: ID, order_weight__owner__id: ID, order_weight__is_protected: Boolean, required_permissions__value: GenericScalar, required_permissions__values: [GenericScalar], required_permissions__source__id: ID, required_permissions__owner__id: ID, required_permissions__is_protected: Boolean, section__value: String, section__values: [String], section__source__id: ID, section__owner__id: ID, section__is_protected: Boolean, collapsed__value: Boolean, collapsed__values: [Boolean], collapsed__source__id: ID, collapsed__owner__id: ID, collapsed__is_protected: Boolean): NestedPaginatedCoreMenu!
 }
 
 """Menu Item"""
@@ -3062,7 +3091,7 @@ type NestedPaginatedCoreMenuItem {
 """
 A group action that adds or removes members from a group once triggered
 """
-type CoreGroupAction implements CoreNode & CoreAction {
+type CoreGroupAction implements CoreAction & CoreNode {
   """Unique identifier"""
   id: String!
 
@@ -3438,7 +3467,7 @@ type NestedPaginatedBuiltinTag {
 }
 
 """User Account for Infrahub"""
-type CoreAccount implements LineageOwner & CoreGenericAccount & CoreNode & LineageSource {
+type CoreAccount implements LineageSource & CoreNode & CoreGenericAccount & LineageOwner {
   """Unique identifier"""
   id: String!
 
@@ -3541,7 +3570,7 @@ type NestedPaginatedInternalAccountToken {
 }
 
 """An action that runs a generator definition once triggered"""
-type CoreGeneratorAction implements CoreNode & CoreAction {
+type CoreGeneratorAction implements CoreAction & CoreNode {
   """Unique identifier"""
   id: String!
 
@@ -3591,7 +3620,7 @@ type NestedPaginatedCoreGeneratorAction {
 """
 A trigger rule that matches against updates to memberships within groups
 """
-type CoreGroupTriggerRule implements CoreNode & CoreTriggerRule {
+type CoreGroupTriggerRule implements CoreTriggerRule & CoreNode {
   """Unique identifier"""
   id: String!
 
@@ -3662,7 +3691,7 @@ type NestedPaginatedCoreGroupTriggerRule {
 """
 A trigger rule that evaluates modifications to nodes within the Infrahub database
 """
-type CoreNodeTriggerRule implements CoreNode & CoreTriggerRule {
+type CoreNodeTriggerRule implements CoreTriggerRule & CoreNode {
   """Unique identifier"""
   id: String!
 
@@ -3734,7 +3763,7 @@ type NestedPaginatedCoreNodeTriggerRule {
 }
 
 """A trigger match that matches against attribute changes on a node"""
-type CoreNodeTriggerAttributeMatch implements CoreNode & CoreNodeTriggerMatch {
+type CoreNodeTriggerAttributeMatch implements CoreNodeTriggerMatch & CoreNode {
   """Unique identifier"""
   id: String!
 
@@ -3789,7 +3818,7 @@ type NestedPaginatedCoreNodeTriggerAttributeMatch {
 }
 
 """A trigger match that matches against relationship changes on a node"""
-type CoreNodeTriggerRelationshipMatch implements CoreNode & CoreNodeTriggerMatch {
+type CoreNodeTriggerRelationshipMatch implements CoreNodeTriggerMatch & CoreNode {
   """Unique identifier"""
   id: String!
 
@@ -3841,7 +3870,7 @@ type NestedPaginatedCoreNodeTriggerRelationshipMatch {
 }
 
 """Username/Password based credential"""
-type CorePasswordCredential implements CoreCredential & CoreNode {
+type CorePasswordCredential implements CoreNode & CoreCredential {
   """Unique identifier"""
   id: String!
 
@@ -4001,7 +4030,7 @@ type NestedPaginatedCoreProposedChange {
 }
 
 """A thread on proposed change"""
-type CoreChangeThread implements CoreNode & CoreThread {
+type CoreChangeThread implements CoreThread & CoreNode {
   """Unique identifier"""
   id: String!
 
@@ -4047,7 +4076,7 @@ type NestedPaginatedCoreChangeThread {
 }
 
 """A thread related to a file on a proposed change"""
-type CoreFileThread implements CoreNode & CoreThread {
+type CoreFileThread implements CoreThread & CoreNode {
   """Unique identifier"""
   id: String!
 
@@ -4103,7 +4132,7 @@ type NestedPaginatedCoreFileThread {
 }
 
 """A thread related to an artifact on a proposed change"""
-type CoreArtifactThread implements CoreNode & CoreThread {
+type CoreArtifactThread implements CoreThread & CoreNode {
   """Unique identifier"""
   id: String!
 
@@ -4158,7 +4187,7 @@ type NestedPaginatedCoreArtifactThread {
 }
 
 """A thread related to an object on a proposed change"""
-type CoreObjectThread implements CoreNode & CoreThread {
+type CoreObjectThread implements CoreThread & CoreNode {
   """Unique identifier"""
   id: String!
 
@@ -4207,7 +4236,7 @@ type NestedPaginatedCoreObjectThread {
 }
 
 """A comment on proposed change"""
-type CoreChangeComment implements CoreComment & CoreNode {
+type CoreChangeComment implements CoreNode & CoreComment {
   """Unique identifier"""
   id: String!
 
@@ -4251,7 +4280,7 @@ type NestedPaginatedCoreChangeComment {
 }
 
 """A comment on thread within a Proposed Change"""
-type CoreThreadComment implements CoreComment & CoreNode {
+type CoreThreadComment implements CoreNode & CoreComment {
   """Unique identifier"""
   id: String!
 
@@ -4295,7 +4324,7 @@ type NestedPaginatedCoreThreadComment {
 }
 
 """A Git Repository integrated with Infrahub"""
-type CoreRepository implements CoreNode & LineageSource & CoreTaskTarget & LineageOwner & CoreGenericRepository {
+type CoreRepository implements CoreTaskTarget & CoreGenericRepository & CoreNode & LineageOwner & LineageSource {
   """Unique identifier"""
   id: String!
 
@@ -4318,14 +4347,71 @@ type CoreRepository implements CoreNode & LineageSource & CoreTaskTarget & Linea
   """Connectivity status of the repository"""
   operational_status: Dropdown
 
+  """Current commit hash being tracked"""
+  commit: TextAttribute
+
   """Current synchronization status of the repository"""
   sync_status: Dropdown
 
-  """Default branch name in the Git repository"""
+  """
+  The commit Infrahub had imported on this branch before the last rewrite
+  """
+  last_rewrite_previous_commit: TextAttribute
+
+  """The commit Infrahub moved this branch onto after the last rewrite"""
+  last_rewrite_commit: TextAttribute
+
+  """When Infrahub detected the last rewrite of this branch"""
+  last_rewrite_at: TextAttribute
+
+  """
+  How many rewrites this branch has seen, including those on the default branch before this branch was created
+  """
+  rewrite_count: NumberAttribute
+
+  """
+  Remote branch that Infrahub maps onto its own default branch. Need not be the remote default branch.
+  """
   default_branch: TextAttribute
 
-  """Current commit hash being tracked"""
-  commit: TextAttribute
+  """
+  Whether merged changes wait to be pushed to the remote, and whether a user must act.
+  """
+  delivery_status: Dropdown
+
+  """
+  Why the last push to the remote, or the import that follows it, failed.
+  """
+  delivery_failure_cause: Dropdown
+
+  """
+  Message of the last failed push, import or release step, with credentials removed.
+  """
+  delivery_error: TextAttribute
+
+  """Merged changes that wait to be pushed to the remote, in merge order."""
+  delivery_queue: JSONAttribute
+
+  """
+  Definitions and Python computed attributes held until a release after a push or an abandonment.
+  """
+  delivery_held_regeneration: JSONAttribute
+
+  """
+  Who abandoned the last pending pushes, when, and which merged changes were dropped.
+  """
+  delivery_last_abandonment: JSONAttribute
+
+  """Commit of the last push that reached the remote."""
+  delivery_last_delivered_commit: TextAttribute
+
+  """A pushed commit that a rewrite of the remote branch history discarded."""
+  delivery_reverted: JSONAttribute
+
+  """
+  Times when the push attempt started and last moved, and when the next automatic retry is due.
+  """
+  delivery_progress: JSONAttribute
   credential: NestedEdgedCoreCredential!
   tags(offset: Int, limit: Int, order: OrderInput, ids: [ID], isnull: Boolean, display_label__value: String, display_label__values: [String], display_label__isnull: Boolean, name__value: String, name__values: [String], name__source__id: ID, name__owner__id: ID, name__is_protected: Boolean, description__value: String, description__values: [String], description__source__id: ID, description__owner__id: ID, description__is_protected: Boolean): NestedPaginatedBuiltinTag!
   transformations(offset: Int, limit: Int, order: OrderInput, ids: [ID], isnull: Boolean, display_label__value: String, display_label__values: [String], display_label__isnull: Boolean, name__value: String, name__values: [String], name__source__id: ID, name__owner__id: ID, name__is_protected: Boolean, label__value: String, label__values: [String], label__source__id: ID, label__owner__id: ID, label__is_protected: Boolean, description__value: String, description__values: [String], description__source__id: ID, description__owner__id: ID, description__is_protected: Boolean, timeout__value: BigInt, timeout__values: [BigInt], timeout__source__id: ID, timeout__owner__id: ID, timeout__is_protected: Boolean, fingerprint__value: String, fingerprint__values: [String], fingerprint__source__id: ID, fingerprint__owner__id: ID, fingerprint__is_protected: Boolean, dependencies__value: GenericScalar, dependencies__values: [GenericScalar], dependencies__source__id: ID, dependencies__owner__id: ID, dependencies__is_protected: Boolean, dependencies_complete__value: Boolean, dependencies_complete__values: [Boolean], dependencies_complete__source__id: ID, dependencies_complete__owner__id: ID, dependencies_complete__is_protected: Boolean): NestedPaginatedCoreTransformation!
@@ -4368,7 +4454,7 @@ type NestedPaginatedCoreRepository {
 """
 A Git Repository integrated with Infrahub, Git-side will not be updated
 """
-type CoreReadOnlyRepository implements CoreNode & LineageSource & CoreTaskTarget & LineageOwner & CoreGenericRepository {
+type CoreReadOnlyRepository implements CoreTaskTarget & CoreGenericRepository & CoreNode & LineageOwner & LineageSource {
   """Unique identifier"""
   id: String!
 
@@ -4391,14 +4477,30 @@ type CoreReadOnlyRepository implements CoreNode & LineageSource & CoreTaskTarget
   """Connectivity status of the repository"""
   operational_status: Dropdown
 
+  """Current commit hash being tracked"""
+  commit: TextAttribute
+
   """Current synchronization status of the repository"""
   sync_status: Dropdown
 
+  """
+  The commit Infrahub had imported on this branch before the last rewrite
+  """
+  last_rewrite_previous_commit: TextAttribute
+
+  """The commit Infrahub moved this branch onto after the last rewrite"""
+  last_rewrite_commit: TextAttribute
+
+  """When Infrahub detected the last rewrite of this branch"""
+  last_rewrite_at: TextAttribute
+
+  """
+  How many rewrites this branch has seen, including those on the default branch before this branch was created
+  """
+  rewrite_count: NumberAttribute
+
   """Git reference (branch or tag) to track"""
   ref: TextAttribute
-
-  """Current commit hash being tracked"""
-  commit: TextAttribute
   credential: NestedEdgedCoreCredential!
   tags(offset: Int, limit: Int, order: OrderInput, ids: [ID], isnull: Boolean, display_label__value: String, display_label__values: [String], display_label__isnull: Boolean, name__value: String, name__values: [String], name__source__id: ID, name__owner__id: ID, name__is_protected: Boolean, description__value: String, description__values: [String], description__source__id: ID, description__owner__id: ID, description__is_protected: Boolean): NestedPaginatedBuiltinTag!
   transformations(offset: Int, limit: Int, order: OrderInput, ids: [ID], isnull: Boolean, display_label__value: String, display_label__values: [String], display_label__isnull: Boolean, name__value: String, name__values: [String], name__source__id: ID, name__owner__id: ID, name__is_protected: Boolean, label__value: String, label__values: [String], label__source__id: ID, label__owner__id: ID, label__is_protected: Boolean, description__value: String, description__values: [String], description__source__id: ID, description__owner__id: ID, description__is_protected: Boolean, timeout__value: BigInt, timeout__values: [BigInt], timeout__source__id: ID, timeout__owner__id: ID, timeout__is_protected: Boolean, fingerprint__value: String, fingerprint__values: [String], fingerprint__source__id: ID, fingerprint__owner__id: ID, fingerprint__is_protected: Boolean, dependencies__value: GenericScalar, dependencies__values: [GenericScalar], dependencies__source__id: ID, dependencies__owner__id: ID, dependencies__is_protected: Boolean, dependencies_complete__value: Boolean, dependencies_complete__values: [Boolean], dependencies_complete__source__id: ID, dependencies_complete__owner__id: ID, dependencies_complete__is_protected: Boolean): NestedPaginatedCoreTransformation!
@@ -4513,7 +4615,7 @@ type NestedPaginatedCoreTransformJinja2 {
 }
 
 """A check related to some Data"""
-type CoreDataCheck implements CoreCheck & CoreNode {
+type CoreDataCheck implements CoreNode & CoreCheck {
   """Unique identifier"""
   id: String!
 
@@ -4583,7 +4685,7 @@ type NestedPaginatedCoreDataCheck {
 }
 
 """A standard check"""
-type CoreStandardCheck implements CoreCheck & CoreNode {
+type CoreStandardCheck implements CoreNode & CoreCheck {
   """Unique identifier"""
   id: String!
 
@@ -4644,7 +4746,7 @@ type NestedPaginatedCoreStandardCheck {
 }
 
 """A check related to the schema"""
-type CoreSchemaCheck implements CoreCheck & CoreNode {
+type CoreSchemaCheck implements CoreNode & CoreCheck {
   """Unique identifier"""
   id: String!
 
@@ -4711,7 +4813,7 @@ type NestedPaginatedCoreSchemaCheck {
 }
 
 """A check related to a file in a Git Repository"""
-type CoreFileCheck implements CoreCheck & CoreNode {
+type CoreFileCheck implements CoreNode & CoreCheck {
   """Unique identifier"""
   id: String!
 
@@ -4778,7 +4880,7 @@ type NestedPaginatedCoreFileCheck {
 }
 
 """A check related to an artifact"""
-type CoreArtifactCheck implements CoreCheck & CoreNode {
+type CoreArtifactCheck implements CoreNode & CoreCheck {
   """Unique identifier"""
   id: String!
 
@@ -4854,7 +4956,7 @@ type NestedPaginatedCoreArtifactCheck {
 }
 
 """A check related to a Generator instance"""
-type CoreGeneratorCheck implements CoreCheck & CoreNode {
+type CoreGeneratorCheck implements CoreNode & CoreCheck {
   """Unique identifier"""
   id: String!
 
@@ -5856,7 +5958,7 @@ type NestedPaginatedCoreEnvKeyValue {
 }
 
 """A webhook that connects to an external integration"""
-type CoreStandardWebhook implements CoreTaskTarget & CoreNode & CoreWebhook {
+type CoreStandardWebhook implements CoreWebhook & CoreTaskTarget & CoreNode {
   """Unique identifier"""
   id: String!
 
@@ -5920,7 +6022,7 @@ type NestedPaginatedCoreStandardWebhook {
 }
 
 """A webhook that connects to an external integration"""
-type CoreCustomWebhook implements CoreTaskTarget & CoreNode & CoreWebhook {
+type CoreCustomWebhook implements CoreWebhook & CoreTaskTarget & CoreNode {
   """Unique identifier"""
   id: String!
 
@@ -5985,7 +6087,7 @@ type NestedPaginatedCoreCustomWebhook {
 }
 
 """A namespace that segments IPAM"""
-type IpamNamespace implements BuiltinIPNamespace & CoreNode {
+type IpamNamespace implements CoreNode & BuiltinIPNamespace {
   """Unique identifier"""
   id: String!
 
@@ -6033,7 +6135,7 @@ type NestedPaginatedIpamNamespace {
 }
 
 """A pool of IP prefix resources"""
-type CoreIPPrefixPool implements CoreResourcePool & CoreIPPool & CoreNode & LineageSource {
+type CoreIPPrefixPool implements CoreResourcePool & CoreNode & CoreIPPool & LineageSource {
   """Unique identifier"""
   id: String!
 
@@ -6088,7 +6190,7 @@ type NestedPaginatedCoreIPPrefixPool {
 }
 
 """A pool of IP address resources"""
-type CoreIPAddressPool implements CoreResourcePool & CoreIPPool & CoreNode & LineageSource {
+type CoreIPAddressPool implements CoreResourcePool & CoreNode & CoreIPPool & LineageSource {
   """Unique identifier"""
   id: String!
 
@@ -6142,7 +6244,7 @@ type NestedPaginatedCoreIPAddressPool {
 }
 
 """A pool of number resources"""
-type CoreNumberPool implements CoreResourcePool & CoreNode & LineageSource {
+type CoreNumberPool implements CoreNode & CoreResourcePool & LineageSource {
   """Unique identifier"""
   id: String!
 
@@ -6160,14 +6262,24 @@ type CoreNumberPool implements CoreResourcePool & CoreNode & LineageSource {
   """The attribute of the selected model (required)"""
   node_attribute: TextAttribute
 
-  """The start range for the pool (required)"""
-  start_range: NumberAttribute
+  """
+  The start of the pool's single range. Null unless the pool holds exactly one range.
+  """
+  start_range: NumberAttribute @deprecated(reason: "start_range is deprecated, use ranges instead")
 
-  """The end range for the pool (required)"""
-  end_range: NumberAttribute
+  """
+  The end of the pool's single range. Null unless the pool holds exactly one range.
+  """
+  end_range: NumberAttribute @deprecated(reason: "end_range is deprecated, use ranges instead")
 
   """Defines how this number pool was created"""
   pool_type: TextAttribute
+
+  """
+  Ordered fields that divide the pool's space, each as {id, name}: the field's schema id on the default branch and its name
+  """
+  allocation_scope: ListAttribute
+  ranges(offset: Int, limit: Int, order: OrderInput, ids: [ID], isnull: Boolean, display_label__value: String, display_label__values: [String], display_label__isnull: Boolean, start__value: BigInt, start__values: [BigInt], start__source__id: ID, start__owner__id: ID, start__is_protected: Boolean, end__value: BigInt, end__values: [BigInt], end__source__id: ID, end__owner__id: ID, end__is_protected: Boolean, allocation_weight__value: BigInt, allocation_weight__values: [BigInt], allocation_weight__source__id: ID, allocation_weight__owner__id: ID, allocation_weight__is_protected: Boolean): NestedPaginatedCoreNumberPoolRange!
   member_of_groups(offset: Int, limit: Int, order: OrderInput, ids: [ID], isnull: Boolean, display_label__value: String, display_label__values: [String], display_label__isnull: Boolean, name__value: String, name__values: [String], name__source__id: ID, name__owner__id: ID, name__is_protected: Boolean, label__value: String, label__values: [String], label__source__id: ID, label__owner__id: ID, label__is_protected: Boolean, description__value: String, description__values: [String], description__source__id: ID, description__owner__id: ID, description__is_protected: Boolean, group_type__value: String, group_type__values: [String], group_type__source__id: ID, group_type__owner__id: ID, group_type__is_protected: Boolean): NestedPaginatedCoreGroup!
   subscriber_of_groups(offset: Int, limit: Int, order: OrderInput, ids: [ID], isnull: Boolean, display_label__value: String, display_label__values: [String], display_label__isnull: Boolean, name__value: String, name__values: [String], name__source__id: ID, name__owner__id: ID, name__is_protected: Boolean, label__value: String, label__values: [String], label__source__id: ID, label__owner__id: ID, label__is_protected: Boolean, description__value: String, description__values: [String], description__source__id: ID, description__owner__id: ID, description__is_protected: Boolean, group_type__value: String, group_type__values: [String], group_type__source__id: ID, group_type__owner__id: ID, group_type__is_protected: Boolean): NestedPaginatedCoreGroup!
 }
@@ -6200,8 +6312,60 @@ type NestedPaginatedCoreNumberPool {
   permissions: PaginatedObjectPermission!
 }
 
+"""A range of numbers a number pool allocates from"""
+type CoreNumberPoolRange implements CoreNode & CoreWeightedPoolResource {
+  """Unique identifier"""
+  id: String!
+
+  """Human friendly identifier"""
+  hfid: [String!]
+  display_label: String
+
+  """
+  Weight determines allocation priority, resources with higher values are selected first.
+  """
+  allocation_weight: NumberAttribute
+
+  """The first number of the range, included"""
+  start: NumberAttribute
+
+  """The last number of the range, included"""
+  end: NumberAttribute
+  pool: NestedEdgedCoreNumberPool!
+  member_of_groups(offset: Int, limit: Int, order: OrderInput, ids: [ID], isnull: Boolean, display_label__value: String, display_label__values: [String], display_label__isnull: Boolean, name__value: String, name__values: [String], name__source__id: ID, name__owner__id: ID, name__is_protected: Boolean, label__value: String, label__values: [String], label__source__id: ID, label__owner__id: ID, label__is_protected: Boolean, description__value: String, description__values: [String], description__source__id: ID, description__owner__id: ID, description__is_protected: Boolean, group_type__value: String, group_type__values: [String], group_type__source__id: ID, group_type__owner__id: ID, group_type__is_protected: Boolean): NestedPaginatedCoreGroup!
+  subscriber_of_groups(offset: Int, limit: Int, order: OrderInput, ids: [ID], isnull: Boolean, display_label__value: String, display_label__values: [String], display_label__isnull: Boolean, name__value: String, name__values: [String], name__source__id: ID, name__owner__id: ID, name__is_protected: Boolean, label__value: String, label__values: [String], label__source__id: ID, label__owner__id: ID, label__is_protected: Boolean, description__value: String, description__values: [String], description__source__id: ID, description__owner__id: ID, description__is_protected: Boolean, group_type__value: String, group_type__values: [String], group_type__source__id: ID, group_type__owner__id: ID, group_type__is_protected: Boolean): NestedPaginatedCoreGroup!
+}
+
+"""A range of numbers a number pool allocates from"""
+type EdgedCoreNumberPoolRange {
+  node: CoreNumberPoolRange
+  node_metadata: InfrahubNodeMetadata
+}
+
+"""A range of numbers a number pool allocates from"""
+type NestedEdgedCoreNumberPoolRange {
+  node: CoreNumberPoolRange
+  node_metadata: InfrahubNodeMetadata
+  properties: RelationshipProperty
+  relationship_metadata: InfrahubRelationshipMetadata
+}
+
+"""A range of numbers a number pool allocates from"""
+type PaginatedCoreNumberPoolRange {
+  count: Int!
+  edges: [EdgedCoreNumberPoolRange!]!
+  permissions: PaginatedObjectPermission!
+}
+
+"""A range of numbers a number pool allocates from"""
+type NestedPaginatedCoreNumberPoolRange {
+  count: Int!
+  edges: [NestedEdgedCoreNumberPoolRange!]!
+  permissions: PaginatedObjectPermission!
+}
+
 """A permission that grants global rights to perform actions in Infrahub"""
-type CoreGlobalPermission implements CoreBasePermission & CoreNode {
+type CoreGlobalPermission implements CoreNode & CoreBasePermission {
   """Unique identifier"""
   id: String!
 
@@ -6252,7 +6416,7 @@ type NestedPaginatedCoreGlobalPermission {
 }
 
 """A permission that grants rights to perform actions on objects"""
-type CoreObjectPermission implements CoreBasePermission & CoreNode {
+type CoreObjectPermission implements CoreNode & CoreBasePermission {
   """Unique identifier"""
   id: String!
 
@@ -6356,7 +6520,7 @@ type NestedPaginatedCoreAccountRole {
 }
 
 """A group of users to manage common permissions"""
-type CoreAccountGroup implements LineageOwner & CoreGroup & LineageSource {
+type CoreAccountGroup implements CoreGroup & LineageSource & LineageOwner {
   """Unique identifier"""
   id: String!
 
@@ -6414,7 +6578,7 @@ type NestedPaginatedCoreAccountGroup {
 """
 IPv4 or IPv6 prefix also referred as network which has not been allocated yet
 """
-type InternalIPPrefixAvailable implements BuiltinIPPrefix & CoreNode {
+type InternalIPPrefixAvailable implements CoreNode & BuiltinIPPrefix {
   """Unique identifier"""
   id: String!
 
@@ -6498,7 +6662,7 @@ type NestedPaginatedInternalIPPrefixAvailable {
 }
 
 """Range of IPv4 or IPv6 addresses which has not been allocated yet"""
-type InternalIPRangeAvailable implements BuiltinIPAddress & CoreNode {
+type InternalIPRangeAvailable implements CoreNode & BuiltinIPAddress {
   """Unique identifier"""
   id: String!
 
@@ -6602,7 +6766,7 @@ type NestedPaginatedInternalExternalIdentity {
 }
 
 """Profile for BuiltinTag"""
-type ProfileBuiltinTag implements CoreNode & CoreProfile & LineageSource {
+type ProfileBuiltinTag implements CoreProfile & CoreNode & LineageSource {
   """Unique identifier"""
   id: String!
 
@@ -6654,7 +6818,7 @@ type NestedPaginatedProfileBuiltinTag {
 }
 
 """Profile for IpamNamespace"""
-type ProfileIpamNamespace implements CoreNode & CoreProfile & LineageSource {
+type ProfileIpamNamespace implements CoreProfile & CoreNode & LineageSource {
   """Unique identifier"""
   id: String!
 
@@ -6708,7 +6872,7 @@ type NestedPaginatedProfileIpamNamespace {
 }
 
 """Profile for BuiltinIPPrefix"""
-type ProfileBuiltinIPPrefix implements CoreNode & CoreProfile & LineageSource {
+type ProfileBuiltinIPPrefix implements CoreProfile & CoreNode & LineageSource {
   """Unique identifier"""
   id: String!
 
@@ -6770,7 +6934,7 @@ type NestedPaginatedProfileBuiltinIPPrefix {
 }
 
 """Profile for BuiltinIPAddress"""
-type ProfileBuiltinIPAddress implements CoreNode & CoreProfile & LineageSource {
+type ProfileBuiltinIPAddress implements CoreProfile & CoreNode & LineageSource {
   """Unique identifier"""
   id: String!
 
@@ -6901,6 +7065,12 @@ type Query {
     section__source__id: ID
     section__owner__id: ID
     section__is_protected: Boolean
+    collapsed__value: Boolean
+    collapsed__values: [Boolean]
+    collapsed__isnull: Boolean
+    collapsed__source__id: ID
+    collapsed__owner__id: ID
+    collapsed__is_protected: Boolean
     any__value: String
     any__values: [String]
     any__source__id: ID
@@ -6997,6 +7167,11 @@ type Query {
     parent__section__source__id: ID
     parent__section__owner__id: ID
     parent__section__is_protected: Boolean
+    parent__collapsed__value: Boolean
+    parent__collapsed__values: [Boolean]
+    parent__collapsed__source__id: ID
+    parent__collapsed__owner__id: ID
+    parent__collapsed__is_protected: Boolean
     children__ids: [ID]
     children__isnull: Boolean
     children__display_label__value: String
@@ -7057,6 +7232,11 @@ type Query {
     children__section__source__id: ID
     children__section__owner__id: ID
     children__section__is_protected: Boolean
+    children__collapsed__value: Boolean
+    children__collapsed__values: [Boolean]
+    children__collapsed__source__id: ID
+    children__collapsed__owner__id: ID
+    children__collapsed__is_protected: Boolean
     member_of_groups__ids: [ID]
     member_of_groups__isnull: Boolean
     member_of_groups__display_label__value: String
@@ -7881,11 +8061,36 @@ type Query {
     repository__operational_status__source__id: ID
     repository__operational_status__owner__id: ID
     repository__operational_status__is_protected: Boolean
+    repository__commit__value: String
+    repository__commit__values: [String]
+    repository__commit__source__id: ID
+    repository__commit__owner__id: ID
+    repository__commit__is_protected: Boolean
     repository__sync_status__value: String
     repository__sync_status__values: [String]
     repository__sync_status__source__id: ID
     repository__sync_status__owner__id: ID
     repository__sync_status__is_protected: Boolean
+    repository__last_rewrite_previous_commit__value: String
+    repository__last_rewrite_previous_commit__values: [String]
+    repository__last_rewrite_previous_commit__source__id: ID
+    repository__last_rewrite_previous_commit__owner__id: ID
+    repository__last_rewrite_previous_commit__is_protected: Boolean
+    repository__last_rewrite_commit__value: String
+    repository__last_rewrite_commit__values: [String]
+    repository__last_rewrite_commit__source__id: ID
+    repository__last_rewrite_commit__owner__id: ID
+    repository__last_rewrite_commit__is_protected: Boolean
+    repository__last_rewrite_at__value: DateTime
+    repository__last_rewrite_at__values: [DateTime]
+    repository__last_rewrite_at__source__id: ID
+    repository__last_rewrite_at__owner__id: ID
+    repository__last_rewrite_at__is_protected: Boolean
+    repository__rewrite_count__value: BigInt
+    repository__rewrite_count__values: [BigInt]
+    repository__rewrite_count__source__id: ID
+    repository__rewrite_count__owner__id: ID
+    repository__rewrite_count__is_protected: Boolean
     members__ids: [ID]
     members__isnull: Boolean
     subscribers__ids: [ID]
@@ -9428,6 +9633,51 @@ type Query {
     repository__commit__source__id: ID
     repository__commit__owner__id: ID
     repository__commit__is_protected: Boolean
+    repository__delivery_status__value: String
+    repository__delivery_status__values: [String]
+    repository__delivery_status__source__id: ID
+    repository__delivery_status__owner__id: ID
+    repository__delivery_status__is_protected: Boolean
+    repository__delivery_failure_cause__value: String
+    repository__delivery_failure_cause__values: [String]
+    repository__delivery_failure_cause__source__id: ID
+    repository__delivery_failure_cause__owner__id: ID
+    repository__delivery_failure_cause__is_protected: Boolean
+    repository__delivery_error__value: String
+    repository__delivery_error__values: [String]
+    repository__delivery_error__source__id: ID
+    repository__delivery_error__owner__id: ID
+    repository__delivery_error__is_protected: Boolean
+    repository__delivery_queue__value: GenericScalar
+    repository__delivery_queue__values: [GenericScalar]
+    repository__delivery_queue__source__id: ID
+    repository__delivery_queue__owner__id: ID
+    repository__delivery_queue__is_protected: Boolean
+    repository__delivery_held_regeneration__value: GenericScalar
+    repository__delivery_held_regeneration__values: [GenericScalar]
+    repository__delivery_held_regeneration__source__id: ID
+    repository__delivery_held_regeneration__owner__id: ID
+    repository__delivery_held_regeneration__is_protected: Boolean
+    repository__delivery_last_abandonment__value: GenericScalar
+    repository__delivery_last_abandonment__values: [GenericScalar]
+    repository__delivery_last_abandonment__source__id: ID
+    repository__delivery_last_abandonment__owner__id: ID
+    repository__delivery_last_abandonment__is_protected: Boolean
+    repository__delivery_last_delivered_commit__value: String
+    repository__delivery_last_delivered_commit__values: [String]
+    repository__delivery_last_delivered_commit__source__id: ID
+    repository__delivery_last_delivered_commit__owner__id: ID
+    repository__delivery_last_delivered_commit__is_protected: Boolean
+    repository__delivery_reverted__value: GenericScalar
+    repository__delivery_reverted__values: [GenericScalar]
+    repository__delivery_reverted__source__id: ID
+    repository__delivery_reverted__owner__id: ID
+    repository__delivery_reverted__is_protected: Boolean
+    repository__delivery_progress__value: GenericScalar
+    repository__delivery_progress__values: [GenericScalar]
+    repository__delivery_progress__source__id: ID
+    repository__delivery_progress__owner__id: ID
+    repository__delivery_progress__is_protected: Boolean
     repository__name__value: String
     repository__name__values: [String]
     repository__name__source__id: ID
@@ -9458,6 +9708,26 @@ type Query {
     repository__sync_status__source__id: ID
     repository__sync_status__owner__id: ID
     repository__sync_status__is_protected: Boolean
+    repository__last_rewrite_previous_commit__value: String
+    repository__last_rewrite_previous_commit__values: [String]
+    repository__last_rewrite_previous_commit__source__id: ID
+    repository__last_rewrite_previous_commit__owner__id: ID
+    repository__last_rewrite_previous_commit__is_protected: Boolean
+    repository__last_rewrite_commit__value: String
+    repository__last_rewrite_commit__values: [String]
+    repository__last_rewrite_commit__source__id: ID
+    repository__last_rewrite_commit__owner__id: ID
+    repository__last_rewrite_commit__is_protected: Boolean
+    repository__last_rewrite_at__value: DateTime
+    repository__last_rewrite_at__values: [DateTime]
+    repository__last_rewrite_at__source__id: ID
+    repository__last_rewrite_at__owner__id: ID
+    repository__last_rewrite_at__is_protected: Boolean
+    repository__rewrite_count__value: BigInt
+    repository__rewrite_count__values: [BigInt]
+    repository__rewrite_count__source__id: ID
+    repository__rewrite_count__owner__id: ID
+    repository__rewrite_count__is_protected: Boolean
     change__ids: [ID]
     change__isnull: Boolean
     change__display_label__value: String
@@ -10046,6 +10316,60 @@ type Query {
     commit__source__id: ID
     commit__owner__id: ID
     commit__is_protected: Boolean
+    delivery_status__value: String
+    delivery_status__values: [String]
+    delivery_status__isnull: Boolean
+    delivery_status__source__id: ID
+    delivery_status__owner__id: ID
+    delivery_status__is_protected: Boolean
+    delivery_failure_cause__value: String
+    delivery_failure_cause__values: [String]
+    delivery_failure_cause__isnull: Boolean
+    delivery_failure_cause__source__id: ID
+    delivery_failure_cause__owner__id: ID
+    delivery_failure_cause__is_protected: Boolean
+    delivery_error__value: String
+    delivery_error__values: [String]
+    delivery_error__isnull: Boolean
+    delivery_error__source__id: ID
+    delivery_error__owner__id: ID
+    delivery_error__is_protected: Boolean
+    delivery_queue__value: GenericScalar
+    delivery_queue__values: [GenericScalar]
+    delivery_queue__isnull: Boolean
+    delivery_queue__source__id: ID
+    delivery_queue__owner__id: ID
+    delivery_queue__is_protected: Boolean
+    delivery_held_regeneration__value: GenericScalar
+    delivery_held_regeneration__values: [GenericScalar]
+    delivery_held_regeneration__isnull: Boolean
+    delivery_held_regeneration__source__id: ID
+    delivery_held_regeneration__owner__id: ID
+    delivery_held_regeneration__is_protected: Boolean
+    delivery_last_abandonment__value: GenericScalar
+    delivery_last_abandonment__values: [GenericScalar]
+    delivery_last_abandonment__isnull: Boolean
+    delivery_last_abandonment__source__id: ID
+    delivery_last_abandonment__owner__id: ID
+    delivery_last_abandonment__is_protected: Boolean
+    delivery_last_delivered_commit__value: String
+    delivery_last_delivered_commit__values: [String]
+    delivery_last_delivered_commit__isnull: Boolean
+    delivery_last_delivered_commit__source__id: ID
+    delivery_last_delivered_commit__owner__id: ID
+    delivery_last_delivered_commit__is_protected: Boolean
+    delivery_reverted__value: GenericScalar
+    delivery_reverted__values: [GenericScalar]
+    delivery_reverted__isnull: Boolean
+    delivery_reverted__source__id: ID
+    delivery_reverted__owner__id: ID
+    delivery_reverted__is_protected: Boolean
+    delivery_progress__value: GenericScalar
+    delivery_progress__values: [GenericScalar]
+    delivery_progress__isnull: Boolean
+    delivery_progress__source__id: ID
+    delivery_progress__owner__id: ID
+    delivery_progress__is_protected: Boolean
     name__value: String
     name__values: [String]
     name__isnull: Boolean
@@ -10082,6 +10406,30 @@ type Query {
     sync_status__source__id: ID
     sync_status__owner__id: ID
     sync_status__is_protected: Boolean
+    last_rewrite_previous_commit__value: String
+    last_rewrite_previous_commit__values: [String]
+    last_rewrite_previous_commit__isnull: Boolean
+    last_rewrite_previous_commit__source__id: ID
+    last_rewrite_previous_commit__owner__id: ID
+    last_rewrite_previous_commit__is_protected: Boolean
+    last_rewrite_commit__value: String
+    last_rewrite_commit__values: [String]
+    last_rewrite_commit__isnull: Boolean
+    last_rewrite_commit__source__id: ID
+    last_rewrite_commit__owner__id: ID
+    last_rewrite_commit__is_protected: Boolean
+    last_rewrite_at__value: DateTime
+    last_rewrite_at__values: [DateTime]
+    last_rewrite_at__isnull: Boolean
+    last_rewrite_at__source__id: ID
+    last_rewrite_at__owner__id: ID
+    last_rewrite_at__is_protected: Boolean
+    rewrite_count__value: BigInt
+    rewrite_count__values: [BigInt]
+    rewrite_count__isnull: Boolean
+    rewrite_count__source__id: ID
+    rewrite_count__owner__id: ID
+    rewrite_count__is_protected: Boolean
     any__value: String
     any__values: [String]
     any__source__id: ID
@@ -10452,6 +10800,30 @@ type Query {
     sync_status__source__id: ID
     sync_status__owner__id: ID
     sync_status__is_protected: Boolean
+    last_rewrite_previous_commit__value: String
+    last_rewrite_previous_commit__values: [String]
+    last_rewrite_previous_commit__isnull: Boolean
+    last_rewrite_previous_commit__source__id: ID
+    last_rewrite_previous_commit__owner__id: ID
+    last_rewrite_previous_commit__is_protected: Boolean
+    last_rewrite_commit__value: String
+    last_rewrite_commit__values: [String]
+    last_rewrite_commit__isnull: Boolean
+    last_rewrite_commit__source__id: ID
+    last_rewrite_commit__owner__id: ID
+    last_rewrite_commit__is_protected: Boolean
+    last_rewrite_at__value: DateTime
+    last_rewrite_at__values: [DateTime]
+    last_rewrite_at__isnull: Boolean
+    last_rewrite_at__source__id: ID
+    last_rewrite_at__owner__id: ID
+    last_rewrite_at__is_protected: Boolean
+    rewrite_count__value: BigInt
+    rewrite_count__values: [BigInt]
+    rewrite_count__isnull: Boolean
+    rewrite_count__source__id: ID
+    rewrite_count__owner__id: ID
+    rewrite_count__is_protected: Boolean
     any__value: String
     any__values: [String]
     any__source__id: ID
@@ -10938,11 +11310,36 @@ type Query {
     repository__operational_status__source__id: ID
     repository__operational_status__owner__id: ID
     repository__operational_status__is_protected: Boolean
+    repository__commit__value: String
+    repository__commit__values: [String]
+    repository__commit__source__id: ID
+    repository__commit__owner__id: ID
+    repository__commit__is_protected: Boolean
     repository__sync_status__value: String
     repository__sync_status__values: [String]
     repository__sync_status__source__id: ID
     repository__sync_status__owner__id: ID
     repository__sync_status__is_protected: Boolean
+    repository__last_rewrite_previous_commit__value: String
+    repository__last_rewrite_previous_commit__values: [String]
+    repository__last_rewrite_previous_commit__source__id: ID
+    repository__last_rewrite_previous_commit__owner__id: ID
+    repository__last_rewrite_previous_commit__is_protected: Boolean
+    repository__last_rewrite_commit__value: String
+    repository__last_rewrite_commit__values: [String]
+    repository__last_rewrite_commit__source__id: ID
+    repository__last_rewrite_commit__owner__id: ID
+    repository__last_rewrite_commit__is_protected: Boolean
+    repository__last_rewrite_at__value: DateTime
+    repository__last_rewrite_at__values: [DateTime]
+    repository__last_rewrite_at__source__id: ID
+    repository__last_rewrite_at__owner__id: ID
+    repository__last_rewrite_at__is_protected: Boolean
+    repository__rewrite_count__value: BigInt
+    repository__rewrite_count__values: [BigInt]
+    repository__rewrite_count__source__id: ID
+    repository__rewrite_count__owner__id: ID
+    repository__rewrite_count__is_protected: Boolean
     tags__ids: [ID]
     tags__isnull: Boolean
     tags__display_label__value: String
@@ -12282,11 +12679,36 @@ type Query {
     repository__operational_status__source__id: ID
     repository__operational_status__owner__id: ID
     repository__operational_status__is_protected: Boolean
+    repository__commit__value: String
+    repository__commit__values: [String]
+    repository__commit__source__id: ID
+    repository__commit__owner__id: ID
+    repository__commit__is_protected: Boolean
     repository__sync_status__value: String
     repository__sync_status__values: [String]
     repository__sync_status__source__id: ID
     repository__sync_status__owner__id: ID
     repository__sync_status__is_protected: Boolean
+    repository__last_rewrite_previous_commit__value: String
+    repository__last_rewrite_previous_commit__values: [String]
+    repository__last_rewrite_previous_commit__source__id: ID
+    repository__last_rewrite_previous_commit__owner__id: ID
+    repository__last_rewrite_previous_commit__is_protected: Boolean
+    repository__last_rewrite_commit__value: String
+    repository__last_rewrite_commit__values: [String]
+    repository__last_rewrite_commit__source__id: ID
+    repository__last_rewrite_commit__owner__id: ID
+    repository__last_rewrite_commit__is_protected: Boolean
+    repository__last_rewrite_at__value: DateTime
+    repository__last_rewrite_at__values: [DateTime]
+    repository__last_rewrite_at__source__id: ID
+    repository__last_rewrite_at__owner__id: ID
+    repository__last_rewrite_at__is_protected: Boolean
+    repository__rewrite_count__value: BigInt
+    repository__rewrite_count__values: [BigInt]
+    repository__rewrite_count__source__id: ID
+    repository__rewrite_count__owner__id: ID
+    repository__rewrite_count__is_protected: Boolean
     proposed_change__ids: [ID]
     proposed_change__isnull: Boolean
     proposed_change__display_label__value: String
@@ -12538,11 +12960,36 @@ type Query {
     repository__operational_status__source__id: ID
     repository__operational_status__owner__id: ID
     repository__operational_status__is_protected: Boolean
+    repository__commit__value: String
+    repository__commit__values: [String]
+    repository__commit__source__id: ID
+    repository__commit__owner__id: ID
+    repository__commit__is_protected: Boolean
     repository__sync_status__value: String
     repository__sync_status__values: [String]
     repository__sync_status__source__id: ID
     repository__sync_status__owner__id: ID
     repository__sync_status__is_protected: Boolean
+    repository__last_rewrite_previous_commit__value: String
+    repository__last_rewrite_previous_commit__values: [String]
+    repository__last_rewrite_previous_commit__source__id: ID
+    repository__last_rewrite_previous_commit__owner__id: ID
+    repository__last_rewrite_previous_commit__is_protected: Boolean
+    repository__last_rewrite_commit__value: String
+    repository__last_rewrite_commit__values: [String]
+    repository__last_rewrite_commit__source__id: ID
+    repository__last_rewrite_commit__owner__id: ID
+    repository__last_rewrite_commit__is_protected: Boolean
+    repository__last_rewrite_at__value: DateTime
+    repository__last_rewrite_at__values: [DateTime]
+    repository__last_rewrite_at__source__id: ID
+    repository__last_rewrite_at__owner__id: ID
+    repository__last_rewrite_at__is_protected: Boolean
+    repository__rewrite_count__value: BigInt
+    repository__rewrite_count__values: [BigInt]
+    repository__rewrite_count__source__id: ID
+    repository__rewrite_count__owner__id: ID
+    repository__rewrite_count__is_protected: Boolean
     proposed_change__ids: [ID]
     proposed_change__isnull: Boolean
     proposed_change__display_label__value: String
@@ -13419,11 +13866,36 @@ type Query {
     repository__operational_status__source__id: ID
     repository__operational_status__owner__id: ID
     repository__operational_status__is_protected: Boolean
+    repository__commit__value: String
+    repository__commit__values: [String]
+    repository__commit__source__id: ID
+    repository__commit__owner__id: ID
+    repository__commit__is_protected: Boolean
     repository__sync_status__value: String
     repository__sync_status__values: [String]
     repository__sync_status__source__id: ID
     repository__sync_status__owner__id: ID
     repository__sync_status__is_protected: Boolean
+    repository__last_rewrite_previous_commit__value: String
+    repository__last_rewrite_previous_commit__values: [String]
+    repository__last_rewrite_previous_commit__source__id: ID
+    repository__last_rewrite_previous_commit__owner__id: ID
+    repository__last_rewrite_previous_commit__is_protected: Boolean
+    repository__last_rewrite_commit__value: String
+    repository__last_rewrite_commit__values: [String]
+    repository__last_rewrite_commit__source__id: ID
+    repository__last_rewrite_commit__owner__id: ID
+    repository__last_rewrite_commit__is_protected: Boolean
+    repository__last_rewrite_at__value: DateTime
+    repository__last_rewrite_at__values: [DateTime]
+    repository__last_rewrite_at__source__id: ID
+    repository__last_rewrite_at__owner__id: ID
+    repository__last_rewrite_at__is_protected: Boolean
+    repository__rewrite_count__value: BigInt
+    repository__rewrite_count__values: [BigInt]
+    repository__rewrite_count__source__id: ID
+    repository__rewrite_count__owner__id: ID
+    repository__rewrite_count__is_protected: Boolean
     query__ids: [ID]
     query__isnull: Boolean
     query__display_label__value: String
@@ -13756,11 +14228,36 @@ type Query {
     repository__operational_status__source__id: ID
     repository__operational_status__owner__id: ID
     repository__operational_status__is_protected: Boolean
+    repository__commit__value: String
+    repository__commit__values: [String]
+    repository__commit__source__id: ID
+    repository__commit__owner__id: ID
+    repository__commit__is_protected: Boolean
     repository__sync_status__value: String
     repository__sync_status__values: [String]
     repository__sync_status__source__id: ID
     repository__sync_status__owner__id: ID
     repository__sync_status__is_protected: Boolean
+    repository__last_rewrite_previous_commit__value: String
+    repository__last_rewrite_previous_commit__values: [String]
+    repository__last_rewrite_previous_commit__source__id: ID
+    repository__last_rewrite_previous_commit__owner__id: ID
+    repository__last_rewrite_previous_commit__is_protected: Boolean
+    repository__last_rewrite_commit__value: String
+    repository__last_rewrite_commit__values: [String]
+    repository__last_rewrite_commit__source__id: ID
+    repository__last_rewrite_commit__owner__id: ID
+    repository__last_rewrite_commit__is_protected: Boolean
+    repository__last_rewrite_at__value: DateTime
+    repository__last_rewrite_at__values: [DateTime]
+    repository__last_rewrite_at__source__id: ID
+    repository__last_rewrite_at__owner__id: ID
+    repository__last_rewrite_at__is_protected: Boolean
+    repository__rewrite_count__value: BigInt
+    repository__rewrite_count__values: [BigInt]
+    repository__rewrite_count__source__id: ID
+    repository__rewrite_count__owner__id: ID
+    repository__rewrite_count__is_protected: Boolean
     tags__ids: [ID]
     tags__isnull: Boolean
     tags__display_label__value: String
@@ -13967,11 +14464,36 @@ type Query {
     repository__operational_status__source__id: ID
     repository__operational_status__owner__id: ID
     repository__operational_status__is_protected: Boolean
+    repository__commit__value: String
+    repository__commit__values: [String]
+    repository__commit__source__id: ID
+    repository__commit__owner__id: ID
+    repository__commit__is_protected: Boolean
     repository__sync_status__value: String
     repository__sync_status__values: [String]
     repository__sync_status__source__id: ID
     repository__sync_status__owner__id: ID
     repository__sync_status__is_protected: Boolean
+    repository__last_rewrite_previous_commit__value: String
+    repository__last_rewrite_previous_commit__values: [String]
+    repository__last_rewrite_previous_commit__source__id: ID
+    repository__last_rewrite_previous_commit__owner__id: ID
+    repository__last_rewrite_previous_commit__is_protected: Boolean
+    repository__last_rewrite_commit__value: String
+    repository__last_rewrite_commit__values: [String]
+    repository__last_rewrite_commit__source__id: ID
+    repository__last_rewrite_commit__owner__id: ID
+    repository__last_rewrite_commit__is_protected: Boolean
+    repository__last_rewrite_at__value: DateTime
+    repository__last_rewrite_at__values: [DateTime]
+    repository__last_rewrite_at__source__id: ID
+    repository__last_rewrite_at__owner__id: ID
+    repository__last_rewrite_at__is_protected: Boolean
+    repository__rewrite_count__value: BigInt
+    repository__rewrite_count__values: [BigInt]
+    repository__rewrite_count__source__id: ID
+    repository__rewrite_count__owner__id: ID
+    repository__rewrite_count__is_protected: Boolean
     tags__ids: [ID]
     tags__isnull: Boolean
     tags__display_label__value: String
@@ -14617,11 +15139,36 @@ type Query {
     repository__operational_status__source__id: ID
     repository__operational_status__owner__id: ID
     repository__operational_status__is_protected: Boolean
+    repository__commit__value: String
+    repository__commit__values: [String]
+    repository__commit__source__id: ID
+    repository__commit__owner__id: ID
+    repository__commit__is_protected: Boolean
     repository__sync_status__value: String
     repository__sync_status__values: [String]
     repository__sync_status__source__id: ID
     repository__sync_status__owner__id: ID
     repository__sync_status__is_protected: Boolean
+    repository__last_rewrite_previous_commit__value: String
+    repository__last_rewrite_previous_commit__values: [String]
+    repository__last_rewrite_previous_commit__source__id: ID
+    repository__last_rewrite_previous_commit__owner__id: ID
+    repository__last_rewrite_previous_commit__is_protected: Boolean
+    repository__last_rewrite_commit__value: String
+    repository__last_rewrite_commit__values: [String]
+    repository__last_rewrite_commit__source__id: ID
+    repository__last_rewrite_commit__owner__id: ID
+    repository__last_rewrite_commit__is_protected: Boolean
+    repository__last_rewrite_at__value: DateTime
+    repository__last_rewrite_at__values: [DateTime]
+    repository__last_rewrite_at__source__id: ID
+    repository__last_rewrite_at__owner__id: ID
+    repository__last_rewrite_at__is_protected: Boolean
+    repository__rewrite_count__value: BigInt
+    repository__rewrite_count__values: [BigInt]
+    repository__rewrite_count__source__id: ID
+    repository__rewrite_count__owner__id: ID
+    repository__rewrite_count__is_protected: Boolean
     targets__ids: [ID]
     targets__isnull: Boolean
     targets__display_label__value: String
@@ -15965,6 +16512,12 @@ type Query {
     pool_type__source__id: ID
     pool_type__owner__id: ID
     pool_type__is_protected: Boolean
+    allocation_scope__value: GenericScalar
+    allocation_scope__values: [GenericScalar]
+    allocation_scope__isnull: Boolean
+    allocation_scope__source__id: ID
+    allocation_scope__owner__id: ID
+    allocation_scope__is_protected: Boolean
     name__value: String
     name__values: [String]
     name__isnull: Boolean
@@ -16013,6 +16566,26 @@ type Query {
 
     """Filter for objects updated after this timestamp"""
     node_metadata__updated_at__after: DateTime
+    ranges__ids: [ID]
+    ranges__isnull: Boolean
+    ranges__display_label__value: String
+    ranges__display_label__values: [String]
+    ranges__display_label__isnull: Boolean
+    ranges__start__value: BigInt
+    ranges__start__values: [BigInt]
+    ranges__start__source__id: ID
+    ranges__start__owner__id: ID
+    ranges__start__is_protected: Boolean
+    ranges__end__value: BigInt
+    ranges__end__values: [BigInt]
+    ranges__end__source__id: ID
+    ranges__end__owner__id: ID
+    ranges__end__is_protected: Boolean
+    ranges__allocation_weight__value: BigInt
+    ranges__allocation_weight__values: [BigInt]
+    ranges__allocation_weight__source__id: ID
+    ranges__allocation_weight__owner__id: ID
+    ranges__allocation_weight__is_protected: Boolean
     member_of_groups__ids: [ID]
     member_of_groups__isnull: Boolean
     member_of_groups__display_label__value: String
@@ -16040,6 +16613,140 @@ type Query {
     subscriber_of_groups__group_type__value: String
     subscriber_of_groups__group_type__values: [String]
   ): PaginatedCoreNumberPool!
+  CoreNumberPoolRange(
+    offset: Int
+    limit: Int
+    order: OrderInput
+    ids: [ID]
+    display_label__value: String
+    display_label__values: [String]
+    display_label__isnull: Boolean
+    start__value: BigInt
+    start__values: [BigInt]
+    start__isnull: Boolean
+    start__source__id: ID
+    start__owner__id: ID
+    start__is_protected: Boolean
+    end__value: BigInt
+    end__values: [BigInt]
+    end__isnull: Boolean
+    end__source__id: ID
+    end__owner__id: ID
+    end__is_protected: Boolean
+    allocation_weight__value: BigInt
+    allocation_weight__values: [BigInt]
+    allocation_weight__isnull: Boolean
+    allocation_weight__source__id: ID
+    allocation_weight__owner__id: ID
+    allocation_weight__is_protected: Boolean
+    any__value: String
+    any__values: [String]
+    any__source__id: ID
+    any__owner__id: ID
+    any__is_protected: Boolean
+    partial_match: Boolean
+
+    """Filter by exact creator account UUID"""
+    node_metadata__created_by__id: ID
+
+    """Filter by list of creator account UUIDs"""
+    node_metadata__created_by__ids: [ID]
+
+    """Filter by exact updater account UUID"""
+    node_metadata__updated_by__id: ID
+
+    """Filter by list of updater account UUIDs"""
+    node_metadata__updated_by__ids: [ID]
+
+    """Filter by exact creation timestamp"""
+    node_metadata__created_at: DateTime
+
+    """Filter for objects created before this timestamp"""
+    node_metadata__created_at__before: DateTime
+
+    """Filter for objects created after this timestamp"""
+    node_metadata__created_at__after: DateTime
+
+    """Filter by exact update timestamp"""
+    node_metadata__updated_at: DateTime
+
+    """Filter for objects updated before this timestamp"""
+    node_metadata__updated_at__before: DateTime
+
+    """Filter for objects updated after this timestamp"""
+    node_metadata__updated_at__after: DateTime
+    pool__ids: [ID]
+    pool__isnull: Boolean
+    pool__display_label__value: String
+    pool__display_label__values: [String]
+    pool__display_label__isnull: Boolean
+    pool__node__value: String
+    pool__node__values: [String]
+    pool__node__source__id: ID
+    pool__node__owner__id: ID
+    pool__node__is_protected: Boolean
+    pool__node_attribute__value: String
+    pool__node_attribute__values: [String]
+    pool__node_attribute__source__id: ID
+    pool__node_attribute__owner__id: ID
+    pool__node_attribute__is_protected: Boolean
+    pool__start_range__value: BigInt
+    pool__start_range__values: [BigInt]
+    pool__start_range__source__id: ID
+    pool__start_range__owner__id: ID
+    pool__start_range__is_protected: Boolean
+    pool__end_range__value: BigInt
+    pool__end_range__values: [BigInt]
+    pool__end_range__source__id: ID
+    pool__end_range__owner__id: ID
+    pool__end_range__is_protected: Boolean
+    pool__pool_type__value: String
+    pool__pool_type__values: [String]
+    pool__pool_type__source__id: ID
+    pool__pool_type__owner__id: ID
+    pool__pool_type__is_protected: Boolean
+    pool__allocation_scope__value: GenericScalar
+    pool__allocation_scope__values: [GenericScalar]
+    pool__allocation_scope__source__id: ID
+    pool__allocation_scope__owner__id: ID
+    pool__allocation_scope__is_protected: Boolean
+    pool__name__value: String
+    pool__name__values: [String]
+    pool__name__source__id: ID
+    pool__name__owner__id: ID
+    pool__name__is_protected: Boolean
+    pool__description__value: String
+    pool__description__values: [String]
+    pool__description__source__id: ID
+    pool__description__owner__id: ID
+    pool__description__is_protected: Boolean
+    member_of_groups__ids: [ID]
+    member_of_groups__isnull: Boolean
+    member_of_groups__display_label__value: String
+    member_of_groups__display_label__values: [String]
+    member_of_groups__display_label__isnull: Boolean
+    member_of_groups__name__value: String
+    member_of_groups__name__values: [String]
+    member_of_groups__label__value: String
+    member_of_groups__label__values: [String]
+    member_of_groups__description__value: String
+    member_of_groups__description__values: [String]
+    member_of_groups__group_type__value: String
+    member_of_groups__group_type__values: [String]
+    subscriber_of_groups__ids: [ID]
+    subscriber_of_groups__isnull: Boolean
+    subscriber_of_groups__display_label__value: String
+    subscriber_of_groups__display_label__values: [String]
+    subscriber_of_groups__display_label__isnull: Boolean
+    subscriber_of_groups__name__value: String
+    subscriber_of_groups__name__values: [String]
+    subscriber_of_groups__label__value: String
+    subscriber_of_groups__label__values: [String]
+    subscriber_of_groups__description__value: String
+    subscriber_of_groups__description__values: [String]
+    subscriber_of_groups__group_type__value: String
+    subscriber_of_groups__group_type__values: [String]
+  ): PaginatedCoreNumberPoolRange!
   CoreGlobalPermission(
     offset: Int
     limit: Int
@@ -17916,11 +18623,36 @@ type Query {
     repository__operational_status__source__id: ID
     repository__operational_status__owner__id: ID
     repository__operational_status__is_protected: Boolean
+    repository__commit__value: String
+    repository__commit__values: [String]
+    repository__commit__source__id: ID
+    repository__commit__owner__id: ID
+    repository__commit__is_protected: Boolean
     repository__sync_status__value: String
     repository__sync_status__values: [String]
     repository__sync_status__source__id: ID
     repository__sync_status__owner__id: ID
     repository__sync_status__is_protected: Boolean
+    repository__last_rewrite_previous_commit__value: String
+    repository__last_rewrite_previous_commit__values: [String]
+    repository__last_rewrite_previous_commit__source__id: ID
+    repository__last_rewrite_previous_commit__owner__id: ID
+    repository__last_rewrite_previous_commit__is_protected: Boolean
+    repository__last_rewrite_commit__value: String
+    repository__last_rewrite_commit__values: [String]
+    repository__last_rewrite_commit__source__id: ID
+    repository__last_rewrite_commit__owner__id: ID
+    repository__last_rewrite_commit__is_protected: Boolean
+    repository__last_rewrite_at__value: DateTime
+    repository__last_rewrite_at__values: [DateTime]
+    repository__last_rewrite_at__source__id: ID
+    repository__last_rewrite_at__owner__id: ID
+    repository__last_rewrite_at__is_protected: Boolean
+    repository__rewrite_count__value: BigInt
+    repository__rewrite_count__values: [BigInt]
+    repository__rewrite_count__source__id: ID
+    repository__rewrite_count__owner__id: ID
+    repository__rewrite_count__is_protected: Boolean
     tags__ids: [ID]
     tags__isnull: Boolean
     tags__display_label__value: String
@@ -18547,12 +19279,42 @@ type Query {
     operational_status__source__id: ID
     operational_status__owner__id: ID
     operational_status__is_protected: Boolean
+    commit__value: String
+    commit__values: [String]
+    commit__isnull: Boolean
+    commit__source__id: ID
+    commit__owner__id: ID
+    commit__is_protected: Boolean
     sync_status__value: String
     sync_status__values: [String]
     sync_status__isnull: Boolean
     sync_status__source__id: ID
     sync_status__owner__id: ID
     sync_status__is_protected: Boolean
+    last_rewrite_previous_commit__value: String
+    last_rewrite_previous_commit__values: [String]
+    last_rewrite_previous_commit__isnull: Boolean
+    last_rewrite_previous_commit__source__id: ID
+    last_rewrite_previous_commit__owner__id: ID
+    last_rewrite_previous_commit__is_protected: Boolean
+    last_rewrite_commit__value: String
+    last_rewrite_commit__values: [String]
+    last_rewrite_commit__isnull: Boolean
+    last_rewrite_commit__source__id: ID
+    last_rewrite_commit__owner__id: ID
+    last_rewrite_commit__is_protected: Boolean
+    last_rewrite_at__value: DateTime
+    last_rewrite_at__values: [DateTime]
+    last_rewrite_at__isnull: Boolean
+    last_rewrite_at__source__id: ID
+    last_rewrite_at__owner__id: ID
+    last_rewrite_at__is_protected: Boolean
+    rewrite_count__value: BigInt
+    rewrite_count__values: [BigInt]
+    rewrite_count__isnull: Boolean
+    rewrite_count__source__id: ID
+    rewrite_count__owner__id: ID
+    rewrite_count__is_protected: Boolean
     any__value: String
     any__values: [String]
     any__source__id: ID
@@ -20240,6 +21002,12 @@ type Query {
     section__source__id: ID
     section__owner__id: ID
     section__is_protected: Boolean
+    collapsed__value: Boolean
+    collapsed__values: [Boolean]
+    collapsed__isnull: Boolean
+    collapsed__source__id: ID
+    collapsed__owner__id: ID
+    collapsed__is_protected: Boolean
     any__value: String
     any__values: [String]
     any__source__id: ID
@@ -20336,6 +21104,11 @@ type Query {
     parent__section__source__id: ID
     parent__section__owner__id: ID
     parent__section__is_protected: Boolean
+    parent__collapsed__value: Boolean
+    parent__collapsed__values: [Boolean]
+    parent__collapsed__source__id: ID
+    parent__collapsed__owner__id: ID
+    parent__collapsed__is_protected: Boolean
     children__ids: [ID]
     children__isnull: Boolean
     children__display_label__value: String
@@ -20396,6 +21169,11 @@ type Query {
     children__section__source__id: ID
     children__section__owner__id: ID
     children__section__is_protected: Boolean
+    children__collapsed__value: Boolean
+    children__collapsed__values: [Boolean]
+    children__collapsed__source__id: ID
+    children__collapsed__owner__id: ID
+    children__collapsed__is_protected: Boolean
     member_of_groups__ids: [ID]
     member_of_groups__isnull: Boolean
     member_of_groups__display_label__value: String
@@ -21065,17 +21843,57 @@ type Query {
   InfrahubIPAddressGetNextAvailable(prefix_id: String!, prefix_length: Int): IPAddressGetNextAvailable!
   InfrahubIPPrefixGetNextAvailable(prefix_id: String!, prefix_length: Int): IPPrefixGetNextAvailable!
 
+  """
+  Utilization of one number pool and of its ranges. On a scoped pool, division is required and the figures are those of that division.
+  """
+  InfrahubNumberPoolUtilization(pool_id: String!, division: [NumberPoolDivisionEntryInput!]): NumberPoolUtilization!
+
+  """
+  The divisions of one number pool that hold at least one value, with their figures over the whole pool.
+  """
+  InfrahubNumberPoolDivisions(pool_id: String!): NumberPoolDivisions!
+
+  """The numbers one number pool tracks, filtered and paginated."""
+  InfrahubNumberPoolAllocations(pool_id: String!, division: [NumberPoolDivisionEntryInput!], range_id: String, branch: String, provenance: PoolRecordProvenance, offset: Int, limit: Int): NumberPoolAllocations!
+
   """Find all shortest paths between two nodes in the graph"""
   InfrahubPathTraversal(data: PathTraversalInput!): PathTraversalResultType!
   InfrahubEffectivePreferences: EffectivePreferencesType!
   InfrahubUserPreferences: RawPreferencesType!
-  InfrahubGlobalPreferences: RawPreferencesType!
+  InfrahubGlobalPreferences: GlobalPreferencesType!
   CoreProposedChangeAvailableActions(proposed_change_id: String!): AvailableActions!
 
   """Find all nodes of specified kinds reachable from a source node"""
   InfrahubReachableNodes(data: ReachableNodesInput!): ReachableNodesResultType!
   Relationship(ids: [String!]!, excluded_namespaces: [String], limit: Int, offset: Int): Relationships!
+
+  """
+  What is running on a repository now, the last run of each operation, and which worker holds the repository lock. The answer is the same on every branch.
+  """
+  InfrahubRepositoryActivity(
+    """ID or name of a read-write or read-only repository."""
+    id: String!
+  ): RepositoryActivity!
+
+  """Paged commit log for a repository on the request branch."""
+  InfrahubRepositoryCommits(
+    repository_id: String!
+
+    """Page size, 1 to 100. Default 10."""
+    limit: Int
+
+    """Default 0."""
+    offset: Int
+  ): RepositoryCommits!
+
+  """
+  The IP prefixes or IP addresses inside one resource of a pool, paginated. For a number pool, resource_id and the allocation scope are ignored, every value the pool tracks inside its bounds is listed and display_label is the value itself; read InfrahubNumberPoolAllocations instead.
+  """
   InfrahubResourcePoolAllocated(pool_id: String!, resource_id: String!, limit: Int, offset: Int): PoolAllocated!
+
+  """
+  Utilization of one resource pool and of each of its resources. For a number pool, the figures cover the whole pool and ignore its allocation scope; read InfrahubNumberPoolUtilization and InfrahubNumberPoolDivisions instead.
+  """
   InfrahubResourcePoolUtilization(pool_id: String!): PoolUtilization!
   InfrahubSearchAnywhere(q: String!, limit: Int, partial_match: Boolean, case_sensitive: Boolean): NodeEdges!
 
@@ -21133,6 +21951,43 @@ type Query {
     """Sort order of the events, defaults to descending order"""
     order: EventSortOrder = DESC
   ): Events!
+
+  """
+  Status of one repository as seen from every relevant branch, one row per branch. Resolved entirely from the graph; never contacts a task worker. Requires view permission on the repository's kind covering both the default and non-default branches (ALLOW_ALL, or ALLOW_DEFAULT plus ALLOW_OTHER). Always reports the present: a request carrying an 'at' query parameter is rejected, because the branch list this query builds its rows from has no historical form.
+  """
+  InfrahubRepositoryBranchStatus(
+    """Repository id (uuid) or name"""
+    id: String!
+    limit: Int = 40
+    offset: Int = 0
+
+    """Branch name filter; exact unless partial_match is true"""
+    name__value: String
+    partial_match: Boolean = false
+
+    """Branch status filter; MERGED and DELETING branches are never returned"""
+    status__value: BranchStatus
+
+    """
+    Ordering by branch node metadata; default is default branch first, then name ascending
+    """
+    order: MetadataOrderInput
+
+    """
+    Keep rows whose resolved sync_status value equals this value (server-side)
+    """
+    sync_status__value: String
+
+    """
+    Keep rows whose resolved internal_status value equals this value (server-side)
+    """
+    internal_status__value: String
+
+    """
+    Keep only branches holding their own commit value (imported on this branch), independent of the selected fields
+    """
+    own_values_only: Boolean = false
+  ): InfrahubRepositoryBranchStatusType!
 }
 
 type AccountTokenEdges {
@@ -21305,6 +22160,233 @@ type IPAddressGetNextAvailable {
 
 type IPPrefixGetNextAvailable {
   prefix: String!
+}
+
+"""
+Utilization of one number pool and of each of its ranges. For a number pool, prefer this over InfrahubResourcePoolUtilization.
+"""
+type NumberPoolUtilization {
+  """The pool's id, as given in pool_id."""
+  id: String!
+
+  """The pool's display label."""
+  display_label: String!
+
+  """
+  The pool's allocation scope, in scope order. Empty for an unscoped pool.
+  """
+  allocation_scope: [NumberPoolScopeElement!]!
+
+  """
+  Figures over all the values the pool can allocate. On a scoped pool, only the values held in the division passed in the division argument, which is required.
+  """
+  figures: NumberPoolUtilizationFigures!
+
+  """The pool's ranges ordered by start, each with its own figures."""
+  ranges: [NumberPoolRangeUtilization!]!
+}
+
+"""One attribute or relationship of a pool's allocation scope."""
+type NumberPoolScopeElement {
+  """
+  The schema element id of the attribute or relationship, on the default branch.
+  """
+  id: String!
+
+  """
+  The attribute or relationship name, as currently declared on the default branch.
+  """
+  name: String!
+}
+
+"""Absolute and relative utilization of a pool, a range or a division."""
+type NumberPoolUtilizationFigures {
+  """
+  Number of values the pool, range or division can allocate. 0 when the pool has no range. Null when the pool's range is unbounded.
+  """
+  size: BigInt
+
+  """
+  Number of these values in use on any branch. A value used on several branches counts once.
+  """
+  used: BigInt!
+
+  """Number of these values in use on the default branch."""
+  used_default_branch: BigInt!
+
+  """
+  Number of these values in use only on other branches, not on the default branch.
+  """
+  used_branches: BigInt!
+
+  """
+  used as a percentage of size. 0 when size is 0. Null when the pool's range is unbounded.
+  """
+  utilization: Float
+
+  """
+  used_default_branch as a percentage of size. 0 when size is 0. Null when the pool's range is unbounded.
+  """
+  utilization_default_branch: Float
+
+  """
+  used_branches as a percentage of size. 0 when size is 0. Null when the pool's range is unbounded.
+  """
+  utilization_branches: Float
+}
+
+"""One range of a number pool with its own figures."""
+type NumberPoolRangeUtilization {
+  """The range node's id."""
+  id: String!
+
+  """
+  The range's bounds written as "start - end", from start and end. An end at the largest supported number is written as MAX.
+  """
+  display_label: String!
+
+  """
+  First value of the range, included. For a range without a start, the larger of 1 and the target attribute's min_value on the requested branch.
+  """
+  start: BigInt!
+
+  """
+  Last value of the range, included. For a range without an end, the target attribute's max_value on the requested branch. Null when the range has an unbounded end.
+  """
+  end: BigInt
+
+  """The range's allocation weight. 0 when the range declares none."""
+  weight: BigInt!
+
+  """
+  Figures over the range's values. On a scoped pool, only the values held in the division passed in the division argument.
+  """
+  figures: NumberPoolUtilizationFigures!
+}
+
+"""
+One attribute or relationship of the allocation scope and the value the requested division holds for it.
+"""
+input NumberPoolDivisionEntryInput {
+  """The name of the scope attribute or relationship."""
+  path: String!
+
+  """
+  For a relationship, the peer's id. For an attribute, a value as the attribute stores it: a number for a Number, NumberPool or Bandwidth attribute, a boolean for a Boolean or Checkbox attribute, and a text for any other kind. An empty string names the objects that hold no value for it.
+  """
+  value: GenericScalar!
+}
+
+"""The divisions of one number pool, each with its figures."""
+type NumberPoolDivisions {
+  """Number of divisions listed."""
+  count: Int!
+
+  """The pool's allocation scope, in scope order."""
+  allocation_scope: [NumberPoolScopeElement!]!
+
+  """
+  Every division that holds at least one value the pool tracks on any live branch. Each holding object counts under every division it occupies on any live branch. Ordered by utilization descending, then by display_label. Empty for an unscoped pool.
+  """
+  divisions: [NumberPoolDivision!]!
+}
+
+"""
+One combination of values of the allocation scope, with its own number space.
+"""
+type NumberPoolDivision {
+  """The entries' display labels joined with " / "."""
+  display_label: String!
+
+  """One entry per scope element, in scope order."""
+  entries: [NumberPoolDivisionEntry!]!
+
+  """Figures for this division, over all the values the pool can allocate."""
+  figures: NumberPoolUtilizationFigures!
+}
+
+"""
+One attribute or relationship of the allocation scope and the value a division holds for it.
+"""
+type NumberPoolDivisionEntry {
+  """The schema element id of the attribute or relationship."""
+  id: String!
+
+  """The name of the scope attribute or relationship."""
+  path: String!
+
+  """
+  For a relationship, the peer's id. For an attribute, the value as the attribute stores it: a number for a Number, NumberPool or Bandwidth attribute, a boolean for a Boolean or Checkbox attribute, and a text for any other kind. An empty string when the holding object has no value for it.
+  """
+  value: GenericScalar!
+
+  """
+  For a relationship, the peer's display label read on any branch, or the peer's id when the peer cannot be read. For an attribute, the value as text.
+  """
+  display_label: String!
+
+  """
+  For a relationship, the peer's kind when the peer can be read. Null otherwise.
+  """
+  peer_kind: String
+}
+
+"""A page of the numbers a pool tracks."""
+type NumberPoolAllocations {
+  """Number of rows matching the filters, before offset and limit."""
+  count: BigInt!
+
+  """The page, ordered by value, then branch, then the holding object's id."""
+  allocations: [NumberPoolAllocation!]!
+}
+
+"""
+One tracked number as held on one branch. A number held on several branches gives one row per branch.
+"""
+type NumberPoolAllocation {
+  """The number held."""
+  value: BigInt!
+
+  """The branch on which the holding object's attribute holds this value."""
+  branch: String!
+
+  """The object whose attribute holds the value, read on the row's branch."""
+  holder: NumberPoolHolder!
+
+  """The identifier given when the number was allocated, if any."""
+  identifier: String
+
+  """
+  ALLOCATED when the pool picked the number, PROVIDED when a user gave it.
+  """
+  provenance: PoolRecordProvenance!
+
+  """The range whose bounds hold the value."""
+  range: NumberPoolRangeRef!
+}
+
+"""The object holding a tracked number."""
+type NumberPoolHolder {
+  id: String!
+
+  """
+  The holding object's human-friendly id. Null when its kind declares none.
+  """
+  hfid: [String!]
+  kind: String!
+  display_label: String!
+}
+
+"""Whether the pool allocated a value or a user provided it."""
+enum PoolRecordProvenance {
+  ALLOCATED
+  PROVIDED
+}
+
+"""A reference to one range of the pool."""
+type NumberPoolRangeRef {
+  id: String!
+  display_label: String!
 }
 
 type PathTraversalResultType {
@@ -21488,6 +22570,29 @@ type RawPreferencesType {
   timezone: String
 }
 
+"""
+The organisation-wide raw preferences, plus the instance identity that exists at that scope only.
+"""
+type GlobalPreferencesType {
+  date_format: DateFormat
+  timezone: String
+  instance_label: String
+  instance_color: InstanceColor
+}
+
+"""
+Preset colors for the instance badge, bar and tab icon. The stored instance_color is one of these keys; each client maps the key to its own theme.
+"""
+enum InstanceColor {
+  RED
+  AMBER
+  GREEN
+  BLUE
+  INDIGO
+  PURPLE
+  GRAY
+}
+
 type AvailableActions {
   """The number of available actions for the proposed change."""
   count: Int!
@@ -21586,6 +22691,282 @@ type RelationshipPeer {
   kind: String
 }
 
+"""What is running on a repository now, across every branch."""
+type RepositoryActivity {
+  """ID of the repository the answer is for."""
+  repository_id: String!
+
+  """
+  Runs working on this repository now. Empty when nothing is running. A run whose worker stopped without cleaning up disappears within 5 minutes.
+  """
+  active_runs: RepositoryActivityRuns!
+
+  """
+  The most recent finished run of each operation in the last 30 days, newest first.
+  """
+  last_runs: RepositoryActivityLastRuns!
+
+  """
+  Holder of the repository lock. Null when the lock is not held. Short tasks such as fetches also hold the lock, so a held lock does not mean that a run is active.
+  """
+  lock: RepositoryActivityLock
+}
+
+"""The runs working on a repository now."""
+type RepositoryActivityRuns {
+  """The active runs, oldest first."""
+  edges: [RepositoryActivityRunEdge!]!
+}
+
+"""One entry in the list of active runs."""
+type RepositoryActivityRunEdge {
+  """One active run."""
+  node: RepositoryActivityRunNode!
+}
+
+"""A run that is working on a repository now."""
+type RepositoryActivityRunNode {
+  """Identifier of the run, unique while the run is active."""
+  run_id: String!
+
+  """What the run is doing."""
+  operation: RepositoryActivityOperation!
+
+  """
+  Step the run is in. Null until the run reports its first step, and for an operation without separate steps.
+  """
+  phase: RepositoryActivityPhase
+
+  """
+  Infrahub branch being built or applied. Null while fetching, because a fetch covers every branch.
+  """
+  branch_name: String
+
+  """Worker running the run, as listed by InfrahubStatus."""
+  worker_id: String!
+
+  """When the run started, by the worker's clock."""
+  started_at: DateTime!
+
+  """When the worker last confirmed that the run is still active."""
+  updated_at: DateTime!
+}
+
+"""Operation that a repository run performs."""
+enum RepositoryActivityOperation {
+  """
+  Periodic check of every tracked branch for new commits, and import of those commits.
+  """
+  SYNC
+
+  """Import of one branch requested by a user."""
+  REIMPORT
+
+  """Import of the latest commit of the ref a read-only repository tracks."""
+  PULL
+
+  """First clone and import after the repository was added."""
+  ADD
+
+  """Creation of the git branch for a new Infrahub branch."""
+  BRANCH_CREATE
+
+  """Merge of a branch's git changes into its target branch."""
+  MERGE
+}
+
+"""Step of a run."""
+enum RepositoryActivityPhase {
+  """Fetching from the remote. Covers every branch."""
+  FETCHING
+
+  """Reading and validating the repository files for one branch."""
+  BUILDING
+
+  """Writing the imported objects to Infrahub for one branch."""
+  APPLYING
+}
+
+"""The most recent finished run of each operation."""
+type RepositoryActivityLastRuns {
+  """One last run per operation, newest first."""
+  edges: [RepositoryActivityLastRunEdge!]!
+}
+
+"""One entry in the list of last runs."""
+type RepositoryActivityLastRunEdge {
+  """The last run of one operation."""
+  node: RepositoryActivityLastRunNode!
+}
+
+"""The most recent finished run of one operation."""
+type RepositoryActivityLastRunNode {
+  """What the run did."""
+  operation: RepositoryActivityOperation!
+
+  """When the run started, by the worker's clock."""
+  started_at: DateTime!
+
+  """When the run ended, whether it succeeded or failed."""
+  finished_at: DateTime!
+
+  """
+  Branches that the run changed or failed on. Branches without a change are left out.
+  """
+  branches: RepositoryActivityBranches!
+}
+
+"""The branches the run changed or failed on."""
+type RepositoryActivityBranches {
+  """The branch results of the run."""
+  edges: [RepositoryActivityBranchEdge!]!
+}
+
+"""One entry in the list of branch results."""
+type RepositoryActivityBranchEdge {
+  """One branch result."""
+  node: RepositoryActivityBranchNode!
+}
+
+"""The result of a run for one branch."""
+type RepositoryActivityBranchNode {
+  """Infrahub branch."""
+  branch_name: String!
+
+  """Result of the run for this branch."""
+  outcome: RepositoryActivityBranchOutcome!
+}
+
+"""Result of a run for one branch."""
+enum RepositoryActivityBranchOutcome {
+  """
+  The run changed the branch: it imported objects into it, created it in Git, or merged into it.
+  """
+  IMPORTED
+
+  """The run failed on this branch. The task log shows why."""
+  FAILED
+}
+
+"""The holder of a repository lock."""
+type RepositoryActivityLock {
+  """Worker holding the lock, as listed by InfrahubStatus."""
+  worker_id: String!
+
+  """
+  When the worker asked for the lock, by its clock. It can have waited for the lock after that. Null when it cannot be read.
+  """
+  requested_at: DateTime
+}
+
+"""
+Commit log of a repository as seen from the request branch, newest first.
+"""
+type RepositoryCommits {
+  repository_id: String!
+
+  """The Infrahub branch the answer was computed for."""
+  branch_name: String!
+
+  """
+  Remote branch or tracked ref whose history is listed. On a branch that does not sync with Git, this is the repository's default branch, which the branch receives commits from only through a rebase. Null when no ref can be listed.
+  """
+  git_ref: String
+  condition: RepositoryGitCondition!
+
+  """
+  Commit Infrahub runs on this branch, from the repository's commit attribute.
+  """
+  imported_commit: String
+
+  """
+  Head of the remote branch or tracked ref as last fetched by the answering worker.
+  """
+  remote_head: String
+
+  """
+  Number of commits between imported_commit and remote_head. Only set when condition is BEHIND.
+  """
+  pending_count: Int
+
+  """
+  When the answering worker last fetched from the remote. Null before the first fetch, and after a failed fetch.
+  """
+  fetched_at: DateTime
+
+  """
+  When the remote was last checked for movement. Read-only repositories only; null for read-write, where fetched_at already carries it.
+  """
+  checked_at: DateTime
+  unavailable: RepositoryGitUnavailable
+  edges: [RepositoryCommitNode!]!
+}
+
+"""
+How the remote head relates to the commit Infrahub has imported on the request branch.
+"""
+enum RepositoryGitCondition {
+  IN_SYNC
+  BEHIND
+  REWRITTEN
+  ORPHANED
+  REF_MISSING
+  NO_REMOTE
+  NOT_TRACKED
+  UNAVAILABLE
+}
+
+"""
+Set when condition is UNAVAILABLE. Distinct from an error: the request succeeded, git had no answer yet.
+"""
+type RepositoryGitUnavailable {
+  reason: RepositoryGitUnavailableReason!
+
+  """Human-readable explanation safe to display."""
+  message: String!
+}
+
+"""Why no git-derived answer was produced."""
+enum RepositoryGitUnavailableReason {
+  NOT_CLONED
+  NOT_IMPLEMENTED
+}
+
+type RepositoryCommitNode {
+  node: RepositoryCommit!
+}
+
+"""A commit read live from a worker's local clone. Never persisted."""
+type RepositoryCommit {
+  """Full commit hash."""
+  hash: String!
+
+  """First 7 characters of the hash."""
+  short_hash: String!
+
+  """First line of the commit message."""
+  summary: String!
+
+  """Full commit message."""
+  message: String!
+  author_name: String!
+  authored_at: DateTime!
+  committed_at: DateTime!
+  state: RepositoryCommitState!
+}
+
+"""
+Explicit state of one commit relative to the imported commit and the remote head.
+"""
+enum RepositoryCommitState {
+  HEAD
+  IMPORTED
+  PENDING
+  HISTORY
+  UNRELATED
+  NOT_ON_BRANCH
+}
+
 type PoolAllocated {
   """The number of allocations within the selected pool."""
   count: BigInt!
@@ -21611,6 +22992,11 @@ type PoolAllocatedNode {
 
   """Identifier used for the allocation"""
   identifier: String
+
+  """
+  Whether the number pool allocated the value the branch holds or a user provided it; null for IP pools
+  """
+  provenance: PoolRecordProvenance
 }
 
 type PoolUtilization {
@@ -21899,6 +23285,54 @@ input GroupAutoCreateEventTypeFilter {
 enum EventSortOrder {
   ASC
   DESC
+}
+
+type InfrahubRepositoryBranchStatusType {
+  """Number of rows after all filters, before limit and offset"""
+  count: Int!
+  edges: [InfrahubRepositoryBranchStatusEdge!]!
+}
+
+type InfrahubRepositoryBranchStatusEdge {
+  node: InfrahubRepositoryBranchStatus!
+  node_metadata: InfrahubNodeMetadata!
+}
+
+"""
+One branch's view of a repository.
+
+The branch fields carry the same value-field wrappers and nullability as the branch query, so a
+client reads `name.value` and `commit.value` through one access pattern across the whole row.
+"""
+type InfrahubRepositoryBranchStatus {
+  """Branch name; joins the repository's per-branch attribute edges"""
+  name: RequiredStringValueField!
+  status: StatusField!
+  is_default: NonRequiredBooleanValueField
+
+  """
+  Always true on CoreRepository, which selects on it; varies per row on CoreReadOnlyRepository, whose row set is every branch
+  """
+  sync_with_git: NonRequiredBooleanValueField
+
+  """
+  Fork point from the default branch; inherited rows resolve as of this time
+  """
+  branched_from: NonRequiredStringValueField
+
+  """Imported commit as this branch resolves it"""
+  commit: TextAttribute
+
+  """
+  Import status as this branch resolves it (defined on CoreGenericRepository, present for both kinds)
+  """
+  sync_status: Dropdown
+
+  """Defined on CoreGenericRepository, present for both kinds"""
+  internal_status: Dropdown
+
+  """CoreReadOnlyRepository only; null for CoreRepository"""
+  ref: TextAttribute
 }
 
 type Mutation {
@@ -22598,6 +24032,18 @@ type Mutation {
   """A pool of number resources"""
   CoreNumberPoolDelete(context: ContextInput, data: DeleteInput!): CoreNumberPoolDelete
 
+  """A range of numbers a number pool allocates from"""
+  CoreNumberPoolRangeCreate(context: ContextInput, data: CoreNumberPoolRangeCreateInput!): CoreNumberPoolRangeCreate
+
+  """A range of numbers a number pool allocates from"""
+  CoreNumberPoolRangeUpdate(context: ContextInput, data: CoreNumberPoolRangeUpdateInput!): CoreNumberPoolRangeUpdate
+
+  """A range of numbers a number pool allocates from"""
+  CoreNumberPoolRangeUpsert(context: ContextInput, data: CoreNumberPoolRangeUpsertInput!): CoreNumberPoolRangeUpsert
+
+  """A range of numbers a number pool allocates from"""
+  CoreNumberPoolRangeDelete(context: ContextInput, data: DeleteInput!): CoreNumberPoolRangeDelete
+
   """A permission that grants global rights to perform actions in Infrahub"""
   CoreGlobalPermissionCreate(context: ContextInput, data: CoreGlobalPermissionCreateInput!): CoreGlobalPermissionCreate
 
@@ -22818,8 +24264,19 @@ type Mutation {
   Cancel an in-flight delivery, stopping any remaining retries without recalling a sent request.
   """
   InfrahubTaskCancel(data: TaskActionInput!): InfrahubTaskCancel
+  InfrahubReadOnlyRepositoryCheckRefs(data: IdentifierInput!): ReadOnlyRepositoryCheckRefs
   InfrahubReadOnlyRepositoryImportLastCommit(data: IdentifierInput!): ReadOnlyRepositoryImportLastCommit
   InfrahubRepositoryProcess(data: IdentifierInput!): ProcessRepository
+
+  """
+  Push every pending merge of a repository to its remote, in order, in a single push.
+  """
+  InfrahubRepositoryDeliveryRetry(data: RepositoryDeliveryRetryInput!): RepositoryDeliveryRetry
+
+  """
+  Abandon every pending merge of a repository. Nothing is removed from the remote, and no remote branch is deleted. Repository objects of the abandoned merges can stay on the default branch until the current commit is reimported.
+  """
+  InfrahubRepositoryDeliveryAbandon(data: RepositoryDeliveryAbandonInput!): RepositoryDeliveryAbandon
   InfrahubRepositoryConnectivity(data: IdentifierInput!): ValidateRepositoryConnectivity
   InfrahubUpdateComputedAttribute(context: ContextInput, data: InfrahubComputedAttributeUpdateInput!): UpdateComputedAttribute
   InfrahubUpdateDisplayLabel(context: ContextInput, data: InfrahubDisplayLabelUpdateInput!): UpdateDisplayLabel
@@ -22848,7 +24305,7 @@ type Mutation {
   is lazily created on first write under a per-owner lock — the only path that ever creates a
   Preference row.
   """
-  InfrahubSetPreferences(date_format: DateFormat, scope: PreferenceWriteScope!, timezone: String): InfrahubSetPreferences
+  InfrahubSetPreferences(date_format: DateFormat, instance_color: InstanceColor, instance_label: String, scope: PreferenceWriteScope!, timezone: String): InfrahubSetPreferences
 }
 
 """Menu Item"""
@@ -22895,6 +24352,11 @@ input CoreMenuItemCreateInput {
 
   """Section where the menu item appears"""
   section: TextAttributeCreate
+
+  """
+  Whether the menu item starts collapsed when it is a nested group in the object menu
+  """
+  collapsed: CheckboxAttributeCreate
   parent: RelatedNodeInput
   children: [RelatedNodeInput]
   member_of_groups: [RelatedNodeInput]
@@ -22913,7 +24375,7 @@ input NumberAttributeCreate {
   source: String
   owner: String
   value: BigInt
-  from_pool: GenericPoolInput = null
+  from_pool: GenericPoolInput
 }
 
 input GenericPoolInput {
@@ -22927,6 +24389,13 @@ input ListAttributeCreate {
   source: String
   owner: String
   value: GenericScalar
+}
+
+input CheckboxAttributeCreate {
+  is_protected: Boolean
+  source: String
+  owner: String
+  value: Boolean
 }
 
 input RelatedNodeInput {
@@ -22972,6 +24441,11 @@ input CoreMenuItemUpdateInput {
 
   """Section where the menu item appears"""
   section: TextAttributeUpdate
+
+  """
+  Whether the menu item starts collapsed when it is a nested group in the object menu
+  """
+  collapsed: CheckboxAttributeUpdate
   parent: RelatedNodeInput
   children: [RelatedNodeInput]
   member_of_groups: [RelatedNodeInput]
@@ -22992,7 +24466,7 @@ input NumberAttributeUpdate {
   source: String
   owner: String
   value: BigInt
-  from_pool: GenericPoolInput = null
+  from_pool: GenericPoolInput
 }
 
 input ListAttributeUpdate {
@@ -23001,6 +24475,14 @@ input ListAttributeUpdate {
   source: String
   owner: String
   value: GenericScalar
+}
+
+input CheckboxAttributeUpdate {
+  is_default: Boolean
+  is_protected: Boolean
+  source: String
+  owner: String
+  value: Boolean
 }
 
 """Menu Item"""
@@ -23036,6 +24518,11 @@ input CoreMenuItemUpsertInput {
 
   """Section where the menu item appears"""
   section: TextAttributeUpdate
+
+  """
+  Whether the menu item starts collapsed when it is a nested group in the object menu
+  """
+  collapsed: CheckboxAttributeUpdate
   parent: RelatedNodeInput
   children: [RelatedNodeInput]
   member_of_groups: [RelatedNodeInput]
@@ -23785,13 +25272,6 @@ input CoreGroupTriggerRuleCreateInput {
   subscriber_of_groups: [RelatedNodeInput]
 }
 
-input CheckboxAttributeCreate {
-  is_protected: Boolean
-  source: String
-  owner: String
-  value: Boolean
-}
-
 """
 A trigger rule that matches against updates to memberships within groups
 """
@@ -23830,14 +25310,6 @@ input CoreGroupTriggerRuleUpdateInput {
   action: RelatedNodeInput
   member_of_groups: [RelatedNodeInput]
   subscriber_of_groups: [RelatedNodeInput]
-}
-
-input CheckboxAttributeUpdate {
-  is_default: Boolean
-  is_protected: Boolean
-  source: String
-  owner: String
-  value: Boolean
 }
 
 """
@@ -24791,7 +26263,9 @@ type CoreRepositoryCreate {
 input CoreRepositoryCreateInput {
   id: String
 
-  """Default branch name in the Git repository"""
+  """
+  Remote branch that Infrahub maps onto its own default branch. Need not be the remote default branch.
+  """
   default_branch: TextAttributeCreate
 
   """Current commit hash being tracked"""
@@ -24814,6 +26288,22 @@ input CoreRepositoryCreateInput {
 
   """Current synchronization status of the repository"""
   sync_status: TextAttributeCreate
+
+  """
+  The commit Infrahub had imported on this branch before the last rewrite
+  """
+  last_rewrite_previous_commit: TextAttributeCreate
+
+  """The commit Infrahub moved this branch onto after the last rewrite"""
+  last_rewrite_commit: TextAttributeCreate
+
+  """When Infrahub detected the last rewrite of this branch"""
+  last_rewrite_at: TextAttributeCreate
+
+  """
+  How many rewrites this branch has seen, including those on the default branch before this branch was created
+  """
+  rewrite_count: NumberAttributeCreate
   credential: RelatedNodeInput
   tags: [RelatedNodeInput]
   transformations: [RelatedNodeInput]
@@ -24835,7 +26325,9 @@ input CoreRepositoryUpdateInput {
   id: String
   hfid: [String]
 
-  """Default branch name in the Git repository"""
+  """
+  Remote branch that Infrahub maps onto its own default branch. Need not be the remote default branch.
+  """
   default_branch: TextAttributeUpdate
 
   """Current commit hash being tracked"""
@@ -24858,6 +26350,22 @@ input CoreRepositoryUpdateInput {
 
   """Current synchronization status of the repository"""
   sync_status: TextAttributeUpdate
+
+  """
+  The commit Infrahub had imported on this branch before the last rewrite
+  """
+  last_rewrite_previous_commit: TextAttributeUpdate
+
+  """The commit Infrahub moved this branch onto after the last rewrite"""
+  last_rewrite_commit: TextAttributeUpdate
+
+  """When Infrahub detected the last rewrite of this branch"""
+  last_rewrite_at: TextAttributeUpdate
+
+  """
+  How many rewrites this branch has seen, including those on the default branch before this branch was created
+  """
+  rewrite_count: NumberAttributeUpdate
   credential: RelatedNodeInput
   tags: [RelatedNodeInput]
   transformations: [RelatedNodeInput]
@@ -24879,7 +26387,9 @@ input CoreRepositoryUpsertInput {
   id: String
   hfid: [String]
 
-  """Default branch name in the Git repository"""
+  """
+  Remote branch that Infrahub maps onto its own default branch. Need not be the remote default branch.
+  """
   default_branch: TextAttributeUpdate
 
   """Current commit hash being tracked"""
@@ -24902,6 +26412,22 @@ input CoreRepositoryUpsertInput {
 
   """Current synchronization status of the repository"""
   sync_status: TextAttributeUpdate
+
+  """
+  The commit Infrahub had imported on this branch before the last rewrite
+  """
+  last_rewrite_previous_commit: TextAttributeUpdate
+
+  """The commit Infrahub moved this branch onto after the last rewrite"""
+  last_rewrite_commit: TextAttributeUpdate
+
+  """When Infrahub detected the last rewrite of this branch"""
+  last_rewrite_at: TextAttributeUpdate
+
+  """
+  How many rewrites this branch has seen, including those on the default branch before this branch was created
+  """
+  rewrite_count: NumberAttributeUpdate
   credential: RelatedNodeInput
   tags: [RelatedNodeInput]
   transformations: [RelatedNodeInput]
@@ -24952,6 +26478,22 @@ input CoreReadOnlyRepositoryCreateInput {
 
   """Current synchronization status of the repository"""
   sync_status: TextAttributeCreate
+
+  """
+  The commit Infrahub had imported on this branch before the last rewrite
+  """
+  last_rewrite_previous_commit: TextAttributeCreate
+
+  """The commit Infrahub moved this branch onto after the last rewrite"""
+  last_rewrite_commit: TextAttributeCreate
+
+  """When Infrahub detected the last rewrite of this branch"""
+  last_rewrite_at: TextAttributeCreate
+
+  """
+  How many rewrites this branch has seen, including those on the default branch before this branch was created
+  """
+  rewrite_count: NumberAttributeCreate
   credential: RelatedNodeInput
   tags: [RelatedNodeInput]
   transformations: [RelatedNodeInput]
@@ -24998,6 +26540,22 @@ input CoreReadOnlyRepositoryUpdateInput {
 
   """Current synchronization status of the repository"""
   sync_status: TextAttributeUpdate
+
+  """
+  The commit Infrahub had imported on this branch before the last rewrite
+  """
+  last_rewrite_previous_commit: TextAttributeUpdate
+
+  """The commit Infrahub moved this branch onto after the last rewrite"""
+  last_rewrite_commit: TextAttributeUpdate
+
+  """When Infrahub detected the last rewrite of this branch"""
+  last_rewrite_at: TextAttributeUpdate
+
+  """
+  How many rewrites this branch has seen, including those on the default branch before this branch was created
+  """
+  rewrite_count: NumberAttributeUpdate
   credential: RelatedNodeInput
   tags: [RelatedNodeInput]
   transformations: [RelatedNodeInput]
@@ -25044,6 +26602,22 @@ input CoreReadOnlyRepositoryUpsertInput {
 
   """Current synchronization status of the repository"""
   sync_status: TextAttributeUpdate
+
+  """
+  The commit Infrahub had imported on this branch before the last rewrite
+  """
+  last_rewrite_previous_commit: TextAttributeUpdate
+
+  """The commit Infrahub moved this branch onto after the last rewrite"""
+  last_rewrite_commit: TextAttributeUpdate
+
+  """When Infrahub detected the last rewrite of this branch"""
+  last_rewrite_at: TextAttributeUpdate
+
+  """
+  How many rewrites this branch has seen, including those on the default branch before this branch was created
+  """
+  rewrite_count: NumberAttributeUpdate
   credential: RelatedNodeInput
   tags: [RelatedNodeInput]
   transformations: [RelatedNodeInput]
@@ -27678,6 +29252,7 @@ input IPAddressPoolInput {
   identifier: String
   data: GenericScalar
   prefixlen: Int
+  address_type: String
 }
 
 """A namespace that segments IPAM"""
@@ -27903,15 +29478,38 @@ input CoreNumberPoolCreateInput {
   """The attribute of the selected model"""
   node_attribute: TextAttributeCreate
 
-  """The start range for the pool"""
-  start_range: NumberAttributeCreate
+  """
+  The start of the pool's single range. Null unless the pool holds exactly one range.
+  """
+  start_range: NumberAttributeCreate @deprecated(reason: "start_range is deprecated, use ranges instead")
 
-  """The end range for the pool"""
-  end_range: NumberAttributeCreate
+  """
+  The end of the pool's single range. Null unless the pool holds exactly one range.
+  """
+  end_range: NumberAttributeCreate @deprecated(reason: "end_range is deprecated, use ranges instead")
+
+  """
+  Ordered fields that divide the pool's space, each as {id, name}: the field's schema id on the default branch and its name
+  """
+  allocation_scope: ListAttributeCreate
   name: TextAttributeCreate
   description: TextAttributeCreate
+  ranges: [NumberPoolRangeInput!]
   member_of_groups: [RelatedNodeInput]
   subscriber_of_groups: [RelatedNodeInput]
+}
+
+input NumberPoolRangeInput {
+  """The first number of the range, included"""
+  start: BigInt
+
+  """The last number of the range, included"""
+  end: BigInt
+
+  """
+  Ranges with a higher weight are allocated from first. Left out, a range declared with the bounds of a stored range keeps the stored range's weight; null removes it.
+  """
+  allocation_weight: BigInt
 }
 
 """A pool of number resources"""
@@ -27930,13 +29528,23 @@ input CoreNumberPoolUpdateInput {
   """The attribute of the selected model"""
   node_attribute: TextAttributeUpdate
 
-  """The start range for the pool"""
-  start_range: NumberAttributeUpdate
+  """
+  The start of the pool's single range. Null unless the pool holds exactly one range.
+  """
+  start_range: NumberAttributeUpdate @deprecated(reason: "start_range is deprecated, use ranges instead")
 
-  """The end range for the pool"""
-  end_range: NumberAttributeUpdate
+  """
+  The end of the pool's single range. Null unless the pool holds exactly one range.
+  """
+  end_range: NumberAttributeUpdate @deprecated(reason: "end_range is deprecated, use ranges instead")
+
+  """
+  Ordered fields that divide the pool's space, each as {id, name}: the field's schema id on the default branch and its name
+  """
+  allocation_scope: ListAttributeUpdate
   name: TextAttributeUpdate
   description: TextAttributeUpdate
+  ranges: [NumberPoolRangeInput!]
   member_of_groups: [RelatedNodeInput]
   subscriber_of_groups: [RelatedNodeInput]
 }
@@ -27957,19 +29565,108 @@ input CoreNumberPoolUpsertInput {
   """The attribute of the selected model"""
   node_attribute: TextAttributeUpdate
 
-  """The start range for the pool"""
-  start_range: NumberAttributeUpdate
+  """
+  The start of the pool's single range. Null unless the pool holds exactly one range.
+  """
+  start_range: NumberAttributeUpdate @deprecated(reason: "start_range is deprecated, use ranges instead")
 
-  """The end range for the pool"""
-  end_range: NumberAttributeUpdate
+  """
+  The end of the pool's single range. Null unless the pool holds exactly one range.
+  """
+  end_range: NumberAttributeUpdate @deprecated(reason: "end_range is deprecated, use ranges instead")
+
+  """
+  Ordered fields that divide the pool's space, each as {id, name}: the field's schema id on the default branch and its name
+  """
+  allocation_scope: ListAttributeUpdate
   name: TextAttributeUpdate
   description: TextAttributeUpdate
+  ranges: [NumberPoolRangeInput!]
   member_of_groups: [RelatedNodeInput]
   subscriber_of_groups: [RelatedNodeInput]
 }
 
 """A pool of number resources"""
 type CoreNumberPoolDelete {
+  ok: Boolean
+}
+
+"""A range of numbers a number pool allocates from"""
+type CoreNumberPoolRangeCreate {
+  ok: Boolean
+  object: CoreNumberPoolRange
+}
+
+input CoreNumberPoolRangeCreateInput {
+  id: String
+
+  """The first number of the range, included"""
+  start: NumberAttributeCreate
+
+  """The last number of the range, included"""
+  end: NumberAttributeCreate
+
+  """
+  Weight determines allocation priority, resources with higher values are selected first.
+  """
+  allocation_weight: NumberAttributeCreate
+  pool: RelatedNodeInput
+  member_of_groups: [RelatedNodeInput]
+  subscriber_of_groups: [RelatedNodeInput]
+}
+
+"""A range of numbers a number pool allocates from"""
+type CoreNumberPoolRangeUpdate {
+  ok: Boolean
+  object: CoreNumberPoolRange
+}
+
+input CoreNumberPoolRangeUpdateInput {
+  id: String
+  hfid: [String]
+
+  """The first number of the range, included"""
+  start: NumberAttributeUpdate
+
+  """The last number of the range, included"""
+  end: NumberAttributeUpdate
+
+  """
+  Weight determines allocation priority, resources with higher values are selected first.
+  """
+  allocation_weight: NumberAttributeUpdate
+  pool: RelatedNodeInput
+  member_of_groups: [RelatedNodeInput]
+  subscriber_of_groups: [RelatedNodeInput]
+}
+
+"""A range of numbers a number pool allocates from"""
+type CoreNumberPoolRangeUpsert {
+  ok: Boolean
+  object: CoreNumberPoolRange
+}
+
+input CoreNumberPoolRangeUpsertInput {
+  id: String
+  hfid: [String]
+
+  """The first number of the range, included"""
+  start: NumberAttributeUpdate
+
+  """The last number of the range, included"""
+  end: NumberAttributeUpdate
+
+  """
+  Weight determines allocation priority, resources with higher values are selected first.
+  """
+  allocation_weight: NumberAttributeUpdate
+  pool: RelatedNodeInput
+  member_of_groups: [RelatedNodeInput]
+  subscriber_of_groups: [RelatedNodeInput]
+}
+
+"""A range of numbers a number pool allocates from"""
+type CoreNumberPoolRangeDelete {
   ok: Boolean
 }
 
@@ -28641,8 +30338,27 @@ input CoreGenericRepositoryUpdateInput {
   """Connectivity status of the repository"""
   operational_status: TextAttributeUpdate
 
+  """Current commit hash being tracked"""
+  commit: TextAttributeUpdate
+
   """Current synchronization status of the repository"""
   sync_status: TextAttributeUpdate
+
+  """
+  The commit Infrahub had imported on this branch before the last rewrite
+  """
+  last_rewrite_previous_commit: TextAttributeUpdate
+
+  """The commit Infrahub moved this branch onto after the last rewrite"""
+  last_rewrite_commit: TextAttributeUpdate
+
+  """When Infrahub detected the last rewrite of this branch"""
+  last_rewrite_at: TextAttributeUpdate
+
+  """
+  How many rewrites this branch has seen, including those on the default branch before this branch was created
+  """
+  rewrite_count: NumberAttributeUpdate
   credential: RelatedNodeInput
   tags: [RelatedNodeInput]
   transformations: [RelatedNodeInput]
@@ -28883,6 +30599,11 @@ input CoreMenuUpdateInput {
 
   """Section where the menu item appears"""
   section: TextAttributeUpdate
+
+  """
+  Whether the menu item starts collapsed when it is a nested group in the object menu
+  """
+  collapsed: CheckboxAttributeUpdate
   parent: RelatedNodeInput
   children: [RelatedNodeInput]
   member_of_groups: [RelatedNodeInput]
@@ -29492,7 +31213,7 @@ type InfrahubTaskCancel {
   task: TaskInfo
 }
 
-type ReadOnlyRepositoryImportLastCommit {
+type ReadOnlyRepositoryCheckRefs {
   ok: Boolean
   task: TaskInfo
 }
@@ -29502,9 +31223,39 @@ input IdentifierInput {
   id: String!
 }
 
+type ReadOnlyRepositoryImportLastCommit {
+  ok: Boolean
+  task: TaskInfo
+}
+
 type ProcessRepository {
   ok: Boolean
   task: TaskInfo
+}
+
+type RepositoryDeliveryRetry {
+  ok: Boolean
+  task: TaskInfo
+}
+
+input RepositoryDeliveryRetryInput {
+  """The id of the CoreRepository"""
+  id: String!
+}
+
+type RepositoryDeliveryAbandon {
+  ok: Boolean
+  task: TaskInfo
+}
+
+input RepositoryDeliveryAbandonInput {
+  """The id of the CoreRepository"""
+  id: String!
+
+  """
+  The version of the delivery queue the user saw. The request is refused if the queue changed since.
+  """
+  queue_version: Int!
 }
 
 type ValidateRepositoryConnectivity {
@@ -29677,6 +31428,8 @@ type InfrahubSetPreferences {
   ok: Boolean
   date_format: DateFormat
   timezone: String
+  instance_label: String
+  instance_color: InstanceColor
 }
 
 """

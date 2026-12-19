@@ -1858,6 +1858,33 @@ mod codegen_name_tests {
     }
 
     #[test]
+    fn test_edges_under_an_edge_node_that_is_not_a_model_are_not_relationships() {
+        let schema = r#"
+            type Query { Thing: PaginatedThing!, Activity: Activity! }
+            type PaginatedThing { edges: [EdgedThing!]! }
+            type EdgedThing { node: Thing }
+            type Thing { id: ID!, tags: NestedPaginatedTag! }
+            type NestedPaginatedTag { count: Int!, edges: [NestedEdgedTag!]! }
+            type NestedEdgedTag { node: Tag, properties: Properties }
+            type Properties { is_protected: Boolean }
+            type Tag { id: ID! }
+            type Activity { runs: Runs! }
+            type Runs { edges: [RunEdge!]! }
+            type RunEdge { node: Run! }
+            type Run { branches: Branches! }
+            type Branches { edges: [BranchEdge!]! }
+            type BranchEdge { node: Branch! }
+            type Branch { name: String! }
+        "#;
+        let doc = parse_schema::<String>(schema).unwrap();
+        let ctx = SchemaContext::new(&doc);
+        assert_eq!(
+            ctx.relationship_edges,
+            BTreeSet::from(["NestedEdgedTag".to_string()])
+        );
+    }
+
+    #[test]
     fn test_fields_past_the_depth_cap_select_what_their_struct_requires() {
         let schema = r#"
             type Query { A: A D: D }

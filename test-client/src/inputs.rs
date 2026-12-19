@@ -2314,7 +2314,17 @@ pub struct CoreGenericRepositoryUpdateInput {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub operational_status: Option<TextAttributeUpdate>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub commit: Option<TextAttributeUpdate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub sync_status: Option<TextAttributeUpdate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_rewrite_previous_commit: Option<TextAttributeUpdate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_rewrite_commit: Option<TextAttributeUpdate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_rewrite_at: Option<TextAttributeUpdate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rewrite_count: Option<NumberAttributeUpdate>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub credential: Option<RelatedNodeInput>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -2918,6 +2928,8 @@ pub struct CoreMenuItemCreateInput {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub section: Option<TextAttributeCreate>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub collapsed: Option<CheckboxAttributeCreate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub parent: Option<RelatedNodeInput>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub children: Option<Vec<RelatedNodeInput>>,
@@ -2953,6 +2965,8 @@ pub struct CoreMenuItemUpdateInput {
     pub required_permissions: Option<ListAttributeUpdate>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub section: Option<TextAttributeUpdate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub collapsed: Option<CheckboxAttributeUpdate>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub parent: Option<RelatedNodeInput>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -2990,6 +3004,8 @@ pub struct CoreMenuItemUpsertInput {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub section: Option<TextAttributeUpdate>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub collapsed: Option<CheckboxAttributeUpdate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub parent: Option<RelatedNodeInput>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub children: Option<Vec<RelatedNodeInput>>,
@@ -3025,6 +3041,8 @@ pub struct CoreMenuUpdateInput {
     pub required_permissions: Option<ListAttributeUpdate>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub section: Option<TextAttributeUpdate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub collapsed: Option<CheckboxAttributeUpdate>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub parent: Option<RelatedNodeInput>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -3278,9 +3296,71 @@ pub struct CoreNumberPoolCreateInput {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub end_range: Option<NumberAttributeCreate>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub allocation_scope: Option<ListAttributeCreate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<TextAttributeCreate>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<TextAttributeCreate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ranges: Option<Vec<NumberPoolRangeInput>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub member_of_groups: Option<Vec<RelatedNodeInput>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub subscriber_of_groups: Option<Vec<RelatedNodeInput>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CoreNumberPoolRangeCreateInput {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub start: Option<NumberAttributeCreate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub end: Option<NumberAttributeCreate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub allocation_weight: Option<NumberAttributeCreate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pool: Option<RelatedNodeInput>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub member_of_groups: Option<Vec<RelatedNodeInput>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub subscriber_of_groups: Option<Vec<RelatedNodeInput>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CoreNumberPoolRangeUpdateInput {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hfid: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub start: Option<NumberAttributeUpdate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub end: Option<NumberAttributeUpdate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub allocation_weight: Option<NumberAttributeUpdate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pool: Option<RelatedNodeInput>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub member_of_groups: Option<Vec<RelatedNodeInput>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub subscriber_of_groups: Option<Vec<RelatedNodeInput>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CoreNumberPoolRangeUpsertInput {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hfid: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub start: Option<NumberAttributeUpdate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub end: Option<NumberAttributeUpdate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub allocation_weight: Option<NumberAttributeUpdate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pool: Option<RelatedNodeInput>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub member_of_groups: Option<Vec<RelatedNodeInput>>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -3302,9 +3382,13 @@ pub struct CoreNumberPoolUpdateInput {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub end_range: Option<NumberAttributeUpdate>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub allocation_scope: Option<ListAttributeUpdate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<TextAttributeUpdate>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<TextAttributeUpdate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ranges: Option<Vec<NumberPoolRangeInput>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub member_of_groups: Option<Vec<RelatedNodeInput>>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -3326,9 +3410,13 @@ pub struct CoreNumberPoolUpsertInput {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub end_range: Option<NumberAttributeUpdate>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub allocation_scope: Option<ListAttributeUpdate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<TextAttributeUpdate>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<TextAttributeUpdate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ranges: Option<Vec<NumberPoolRangeInput>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub member_of_groups: Option<Vec<RelatedNodeInput>>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -3693,6 +3781,14 @@ pub struct CoreReadOnlyRepositoryCreateInput {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sync_status: Option<TextAttributeCreate>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_rewrite_previous_commit: Option<TextAttributeCreate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_rewrite_commit: Option<TextAttributeCreate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_rewrite_at: Option<TextAttributeCreate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rewrite_count: Option<NumberAttributeCreate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub credential: Option<RelatedNodeInput>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tags: Option<Vec<RelatedNodeInput>>,
@@ -3735,6 +3831,14 @@ pub struct CoreReadOnlyRepositoryUpdateInput {
     pub operational_status: Option<TextAttributeUpdate>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sync_status: Option<TextAttributeUpdate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_rewrite_previous_commit: Option<TextAttributeUpdate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_rewrite_commit: Option<TextAttributeUpdate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_rewrite_at: Option<TextAttributeUpdate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rewrite_count: Option<NumberAttributeUpdate>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub credential: Option<RelatedNodeInput>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -3779,6 +3883,14 @@ pub struct CoreReadOnlyRepositoryUpsertInput {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sync_status: Option<TextAttributeUpdate>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_rewrite_previous_commit: Option<TextAttributeUpdate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_rewrite_commit: Option<TextAttributeUpdate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_rewrite_at: Option<TextAttributeUpdate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rewrite_count: Option<NumberAttributeUpdate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub credential: Option<RelatedNodeInput>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tags: Option<Vec<RelatedNodeInput>>,
@@ -3818,6 +3930,14 @@ pub struct CoreRepositoryCreateInput {
     pub operational_status: Option<TextAttributeCreate>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sync_status: Option<TextAttributeCreate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_rewrite_previous_commit: Option<TextAttributeCreate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_rewrite_commit: Option<TextAttributeCreate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_rewrite_at: Option<TextAttributeCreate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rewrite_count: Option<NumberAttributeCreate>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub credential: Option<RelatedNodeInput>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -3943,6 +4063,14 @@ pub struct CoreRepositoryUpdateInput {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sync_status: Option<TextAttributeUpdate>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_rewrite_previous_commit: Option<TextAttributeUpdate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_rewrite_commit: Option<TextAttributeUpdate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_rewrite_at: Option<TextAttributeUpdate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rewrite_count: Option<NumberAttributeUpdate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub credential: Option<RelatedNodeInput>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tags: Option<Vec<RelatedNodeInput>>,
@@ -3984,6 +4112,14 @@ pub struct CoreRepositoryUpsertInput {
     pub operational_status: Option<TextAttributeUpdate>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sync_status: Option<TextAttributeUpdate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_rewrite_previous_commit: Option<TextAttributeUpdate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_rewrite_commit: Option<TextAttributeUpdate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_rewrite_at: Option<TextAttributeUpdate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rewrite_count: Option<NumberAttributeUpdate>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub credential: Option<RelatedNodeInput>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -5197,6 +5333,8 @@ pub struct IPAddressPoolInput {
     pub data: Option<serde_json::Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub prefixlen: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub address_type: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -5463,6 +5601,22 @@ pub struct NumberAttributeUpdate {
     pub value: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub from_pool: Option<GenericPoolInput>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct NumberPoolDivisionEntryInput {
+    pub path: String,
+    pub value: serde_json::Value,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct NumberPoolRangeInput {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub start: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub end: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub allocation_weight: Option<i64>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -5895,6 +6049,17 @@ pub struct RelationshipNodesInput {
     pub name: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub nodes: Option<Vec<RelatedNodeInput>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RepositoryDeliveryAbandonInput {
+    pub id: String,
+    pub queue_version: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RepositoryDeliveryRetryInput {
+    pub id: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

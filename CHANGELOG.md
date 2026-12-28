@@ -1,6 +1,6 @@
 # changelog
 
-## Unreleased
+## 0.7.1 - 2026-12-28
 
 - ci: bump pinned Infrahub version from 1.11.12 to 1.12.7 (closes #111)
 - schema: refresh `schema/infrahub.graphql` from Infrahub 1.12.7 and regenerate `test-client`. 1.12 only adds to the schema (number pool ranges, repository activity and delivery, instance preferences) and deprecates `CoreNumberPool`'s `start_range` and `end_range` in favour of `ranges`; codegen leaves the deprecated fields out, as it does every deprecated field
